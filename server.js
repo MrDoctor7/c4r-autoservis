@@ -54,7 +54,7 @@ function writeBookings(bookings) {
 }
 
 // API: Vytvorenie rezervácie
-app.post('/api/book', async (req, res) => {
+app.post('/api/book', (req, res) => {
   const booking = req.body;
 
   console.log('--- NOVÁ REZERVÁCIA PRIJATÁ ---');
@@ -86,6 +86,16 @@ app.post('/api/book', async (req, res) => {
   bookings.unshift(newBooking);
   writeBookings(bookings);
 
+  // Okamžitá odpoveď – e-maily idú na pozadí
+  res.json({ success: true, code: booking.code, message: 'Rezervácia uložená, e-maily sa odosielajú.' });
+
+  // Fire-and-forget e-maily (neblokujú odpoveď)
+  sendConfirmationEmails(booking).catch(err => {
+    console.error('❌ Chyba pri odosielaní e-mailov (background):', err);
+  });
+});
+
+async function sendConfirmationEmails(booking) {
   try {
     // E-mail zákazníkovi
     await transporter.sendMail({
@@ -103,14 +113,11 @@ app.post('/api/book', async (req, res) => {
       subject: `🔔 Nová rezervácia ${booking.code} – ${booking.customerName}`,
       text: `Nová rezervácia cez web:\n---------------------------\nKód: ${booking.code}\nZákazník: ${booking.customerName}\nTelefón: ${booking.customerPhone}\nE-mail: ${booking.customerEmail}\nVozidlo: ${booking.car}\nSlužba: ${booking.serviceName || booking.serviceId}\nTermín: ${new Date(booking.start).toLocaleString('sk-SK')}\nPoznámka: ${booking.note || 'Žiadna'}\nVytvorené: ${new Date().toLocaleString('sk-SK')}`
     });
-
-    res.json({ success: true, code: booking.code, message: 'Rezervácia uložená, e-maily odoslané.' });
-
+    console.log(`✅ E-maily pre ${booking.code} odoslané`);
   } catch (err) {
     console.error('❌ Chyba pri odosielaní e-mailov:', err);
-    res.json({ success: true, code: booking.code, message: 'Rezervácia uložená (e-mail sa nepodarilo odoslať).' });
   }
-});
+}
 
 // API: Zoznam rezervácií pre admin
 app.get('/api/bookings', (req, res) => {
