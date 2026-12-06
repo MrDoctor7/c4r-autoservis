@@ -97,12 +97,15 @@ app.post('/api/book', (req, res) => {
 
 async function sendConfirmationEmails(booking) {
   try {
+    const baseUrl = process.env.BASE_URL || 'https://c4r-autoservis.onrender.com';
+    const trackUrl = `${baseUrl}/track.html?code=${booking.code}`;
+
     // E-mail zákazníkovi
     await transporter.sendMail({
       from: `"C4R Autoservis" <${process.env.SMTP_USER}>`,
       to: booking.customerEmail,
       subject: `Potvrdenie rezervácie ${booking.code} – C4R Autoservis`,
-      text: `Ďakujeme za rezerváciu, ${booking.customerName}.\n\nVaša rezervácia bola prijatá:\n---------------------------\nKód rezervácie: ${booking.code}\nSlužba: ${booking.serviceName || 'Vybraná služba'}\nTermín: ${new Date(booking.start).toLocaleString('sk-SK')}\nVozidlo: ${booking.car}\nPoznámka: ${booking.note || 'Žiadna'}\n\nV prípade zmeny termínu nás prosím kontaktujte telefónne.\n\nS úctou,\nC4R Autoservis, Košice-Šaca`
+      text: `Ďakujeme za rezerváciu, ${booking.customerName}.\n\nVaša rezervácia bola prijatá:\n---------------------------\nKód rezervácie: ${booking.code}\nSlužba: ${booking.serviceName || 'Vybraná služba'}\nTermín: ${new Date(booking.start).toLocaleString('sk-SK')}\nVozidlo: ${booking.car}\nPoznámka: ${booking.note || 'Žiadna'}\n\nSledovať stav rezervácie: ${trackUrl}\n\nV prípade zmeny termínu nás prosím kontaktujte telefónne.\n\nS úctou,\nC4R Autoservis, Košice-Šaca`
     });
 
     // E-mail autoservisu
