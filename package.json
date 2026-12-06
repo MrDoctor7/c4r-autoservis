@@ -1,0 +1,13 @@
+{
+  "name": "c4r-autoservis",
+  "version": "2.0.0",
+  "description": "C4R Autoservis Košice - Web & Reservation System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.13"
+  }
+}

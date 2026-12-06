@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C4R Admin – Zamestnanecký portál</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS – C4R 2.0 (Industrial Minimalist)
+   ============================================================ */
+:root {
+  --bg-base: #09090B;
+  --bg-surface: #121216;
+  --bg-elevated: #1A1A20;
+  --bg-hover: #22222B;
+
+  --fg-primary: #FAFAFA;
+  --fg-muted: #A1A1AA;
+  --fg-subtle: #71717A;
+  --fg-inverse: #09090B;
+
+  --border: #27272A;
+  --border-strong: #3F3F46;
+
+  --accent: #FF5500;
+  --accent-hover: #E04B00;
+  --accent-soft: rgba(255, 85, 0, 0.12);
+  --accent-focus: rgba(255, 85, 0, 0.35);
+
+  --success: #10B981;
+  --success-soft: rgba(16, 185, 129, 0.12);
+  --warning: #F59E0B;
+  --warning-soft: rgba(245, 158, 11, 0.12);
+  --info: #3B82F6;
+  --info-soft: rgba(59, 130, 246, 0.12);
+  --danger: #EF4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Geist Mono', monospace;
+
+  --header-h: 64px;
+  --sidebar-w: 260px;
+  --max-w: 1440px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+  --transition: 200ms cubic-bezier(.2,.8,.2,1);
+  --transition-fast: 120ms ease-out;
+  --transition-slow: 320ms cubic-bezier(.2,.8,.2,1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-base);
+  color: var(--fg-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; font-size: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; background: transparent; border: none; outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Layout */
+.app-shell { display: flex; width: 100%; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 50;
+}
+.sidebar-header { padding: 1.5rem; border-bottom: 1px solid var(--border); }
+.sidebar-logo { display: flex; align-items: center; gap: 0.75rem; font-weight: 800; font-size: 1.1rem; }
+.sidebar-logo img { height: 32px; }
+.sidebar-nav { flex: 1; padding: 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.sidebar-link {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.75rem 1rem; border-radius: var(--radius-md);
+  color: var(--fg-muted); font-weight: 500; transition: background var(--transition-fast), color var(--transition-fast);
+}
+.sidebar-link:hover { background: var(--bg-elevated); color: var(--fg-primary); }
+.sidebar-link.active { background: var(--accent-soft); color: var(--accent); }
+.sidebar-link svg { width: 20px; height: 20px; flex-shrink: 0; }
+.sidebar-footer { padding: 1rem; border-top: 1px solid var(--border); }
+.sidebar-user { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; }
+.sidebar-user-avatar { width: 36px; height: 36px; background: var(--accent); color: var(--fg-inverse); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; }
+.sidebar-user-info { flex: 1; min-width: 0; }
+.sidebar-user-name { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-user-role { font-size: 0.75rem; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.sidebar-logout { width: 100%; justify-content: center; color: var(--danger); }
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Header */
+.topbar {
+  height: var(--header-h);
+  background: rgba(9, 9, 11, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+  justify-content: space-between;
+}
+.topbar-title { font-size: 1.25rem; font-weight: 700; }
+.topbar-actions { display: flex; align-items: center; gap: 1rem; }
+
+/* Content Area */
+.content-area { flex: 1; padding: 2rem; overflow-y: auto; }
+
+/* Utility */
+.container { width: 100%; max-width: var(--max-w); margin: 0 auto; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.625rem 1.25rem; font-weight: 600; border-radius: var(--radius-md);
+  transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast); white-space: nowrap;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--accent); color: var(--fg-inverse); }
+.btn-primary:hover { background: var(--accent-hover); box-shadow: 0 0 20px rgba(255,85,0,0.4); }
+.btn-secondary { background: var(--bg-elevated); color: var(--fg-primary); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn-lg { padding: 0.875rem 1.75rem; font-size: 1.05rem; }
+.btn-full { width: 100%; }
+.btn-sm { padding: 0.375rem 0.75rem; font-size: 0.8rem; }
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+.card-title { font-size: 1.1rem; font-weight: 700; }
+
+/* Stats Grid */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.stat-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; display: flex; align-items: center; gap: 1rem; transition: border-color var(--transition-fast), box-shadow var(--transition-slow); }
+.stat-card:hover { border-color: var(--border-strong); }
+.stat-icon { width: 48px; height: 48px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+.stat-icon.pending { background: var(--warning-soft); color: var(--warning); }
+.stat-icon.in_progress { background: var(--info-soft); color: var(--info); }
+.stat-icon.completed { background: var(--success-soft); color: var(--success); }
+.stat-icon.total { background: var(--accent-soft); color: var(--accent); }
+.stat-content { flex: 1; }
+.stat-num { font-size: 1.75rem; font-weight: 800; font-family: var(--font-mono); }
+.stat-label { font-size: 0.85rem; color: var(--fg-muted); }
+
+/* Tables */
+.table-wrapper { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 0.875rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+th { font-weight: 600; color: var(--fg-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--bg-elevated); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg-elevated); }
+
+/* Badges */
+.status-badge {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.25rem 0.75rem; border-radius: var(--radius-full);
+  font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+}
+.status-badge.pending { background: var(--warning-soft); color: var(--warning); }
+.status-badge.confirmed { background: var(--info-soft); color: var(--info); }
+.status-badge.in_progress { background: var(--info-soft); color: var(--info); }
+.status-badge.completed { background: var(--success-soft); color: var(--success); }
+.status-badge.cancelled { background: var(--danger-soft); color: var(--danger); }
+
+/* Forms */
+.form-group { margin-bottom: 1.25rem; }
+.form-label { display: block; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-muted); margin-bottom: 0.5rem; }
+.form-input {
+  width: 100%; padding: 0.75rem 1rem; background: var(--bg-base);
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  font-size: 1rem; transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-focus); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+.form-row-single { grid-column: 1 / -1; }
+
+/* Tabs */
+.admin-tab { display: none; }
+.admin-tab.active { display: block; animation: fadeIn 300ms ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Filter Bar */
+.filter-bar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.filter-btn {
+  padding: 0.5rem 1rem; background: var(--bg-elevated); border: 1px solid var(--border);
+  border-radius: var(--radius-md); font-weight: 600; font-size: 0.85rem;
+  color: var(--fg-muted); transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+.filter-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); color: var(--fg-primary); }
+.filter-btn.active { background: var(--accent); border-color: var(--accent); color: var(--fg-inverse); }
+
+/* Modals */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+  z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+  opacity: 0; visibility: hidden; transition: var(--transition);
+}
+.modal-overlay.open { opacity: 1; visibility: visible; }
+.modal {
+  background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+  transform: translateY(20px); transition: var(--transition);
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); }
+.modal-title { font-weight: 700; font-size: 1.1rem; }
+.modal-body { padding: 1.5rem; }
+.modal-footer { display: flex; gap: 0.75rem; padding: 1rem 1.5rem; border-top: 1px solid var(--border); justify-content: flex-end; }
+
+/* Toasts */
+.toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 1100; display: flex; flex-direction: column; gap: 0.75rem; }
+.toast { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem 1.25rem; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 1rem; animation: slideUp 300ms cubic-bezier(.34,1.56,.64,1); max-width: 380px; }
+.toast.success { border-left: 4px solid var(--success); }
+.toast.info { border-left: 4px solid var(--info); }
+.toast.warning { border-left: 4px solid var(--warning); }
+.toast.danger { border-left: 4px solid var(--danger); }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .sidebar-toggle { display: flex !important; }
+}
+.sidebar-toggle { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border); color: var(--fg-primary); }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 3rem; color: var(--fg-muted); }
+.empty-state svg { width: 64px; height: 64px; margin: 0 auto 1rem; opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="#" class="sidebar-logo">
+        <img src="https://c4r.sk/wp-content/uploads/2021/04/LogoWWW.png" alt="C4R">
+        <span>C4R Admin</span>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="sidebar-link active" data-tab="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Domov</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="bookings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Rezervácie</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="services">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6M1 12h6m6 0h6"/></svg>
+        <span>Katalóg</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 6v4M4.22 4.22l2.83 2.83m8.48 8.48l2.83 2.83M1 12h4m14 0h4M4.22 19.78l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+        <span>Nastavenia</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">Admin</div>
+          <div class="sidebar-user-role">Vlastník</div>
+        </div>
+      </div>
+      <button class="sidebar-link sidebar-logout" id="btn-logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Ukončiť reláciu</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h1 class="topbar-title" id="page-title">Domov</h1>
+      </div>
+      <div class="topbar-actions">
+        <a href="index.html" class="btn btn-secondary" style="font-size: 0.85rem;">Otvor verejný web</a>
+        <div style="width: 1px; height: 24px; background: var(--border);"></div>
+        <button class="btn btn-primary" id="btn-new-appointment">Nová rezervácia</button>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="content-area">
+      <div class="container">
+
+        <!-- Dashboard Tab -->
+        <div class="admin-tab active" id="tab-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon pending">⏳</div>
+              <div class="stat-content">
+                <div class="stat-num" id="stat-pending">0</div>
+                <div class="stat-label">Na schválenie</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon in_progress">🔧</div>
+              <div class="stat-content">
+                <div class="stat-num" id="stat-inprogress">0</div>
+                <div class="stat-label">Na dielni</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon completed">✅</div>
+              <div class="stat-content">
+                <div class="stat-num" id="stat-completed">0</div>
+                <div class="stat-label">Hotové</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon total">📋</div>
+              <div class="stat-content">
+                <div class="stat-num" id="stat-total">0</div>
+                <div class="stat-label">Celkom</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Posledné prichádzajúce</h2>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dátum & čas</th>
+                    <th>Služba</th>
+                    <th>Zákazník</th>
+                    <th>Stav</th>
+                    <th>Akcie</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-recent-tbody">
+                  <tr><td colspan="5" class="empty-state">Žiadne rezervácie</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bookings Tab -->
+        <div class="admin-tab" id="tab-bookings">
+          <div class="card-header" style="margin-bottom: 1rem;">
+            <h2 class="card-title">Všetky rezervácie</h2>
+            <div class="filter-bar" id="booking-filters">
+              <button class="filter-btn active" data-filter="all">Všetky</button>
+              <button class="filter-btn" data-filter="pending">Na schválenie</button>
+              <button class="filter-btn" data-filter="confirmed">Potvrdené</button>
+              <button class="filter-btn" data-filter="in_progress">Na dielni</button>
+              <button class="filter-btn" data-filter="completed">Hotové</button>
+              <button class="filter-btn" data-filter="cancelled">Zrušené</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kód</th>
+                    <th>Termín</th>
+                    <th>Služba</th>
+                    <th>Zákazník</th>
+                    <th>Kontakt / Auto</th>
+                    <th>Stav</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="admin-all-tbody">
+                  <tr><td colspan="7" class="empty-state">Ešte nič. Prvá rezervácia príde čoskoro.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Services Tab -->
+        <div class="admin-tab" id="tab-services">
+          <div class="card-header">
+            <h2 class="card-title">Služby v ponuke</h2>
+            <button class="btn btn-primary" id="btn-add-service">Nová služba</button>
+          </div>
+          <div class="card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Názov</th>
+                    <th>Popis</th>
+                    <th>Čas</th>
+                    <th>Cena</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="admin-services-tbody">
+                  <tr><td colspan="6" class="empty-state">Katalóg je prázdny. Pridajte prvú službu.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="admin-tab" id="tab-settings">
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom: 1.5rem;">Nastavenia prevádzky</h2>
+            <form id="settings-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Názov firmy</label>
+                  <input type="text" class="form-input" name="companyName" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">E-mail</label>
+                  <input type="email" class="form-input" name="companyEmail" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Telefón</label>
+                  <input type="tel" class="form-input" name="companyPhone" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">IČO</label>
+                  <input type="text" class="form-input" name="ico">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">DIČ</label>
+                  <input type="text" class="form-input" name="dic">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Spôsob notifikácií</label>
+                  <select class="form-input" name="emailMode">
+                    <option value="mailto">mailto (klientský e-mail)</option>
+                    <option value="smtp">SMTP server (budúce)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Adresa</label>
+                <input type="text" class="form-input" name="companyAddress">
+              </div>
+              <div class="form-row" style="margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary">Uložiť zmeny</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Modal</span>
+      <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" type="button" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-content"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+/* ============================================================
+   AUTH GUARD
+   ============================================================ */
+if (sessionStorage.getItem('c4r_auth') !== 'true') {
+  window.location.href = 'login.html';
+}
+
+/* ============================================================
+   SHARED STATE & STORAGE
+   ============================================================ */
+const STORAGE_SERVICES = 'c4r_services_v2';
+const STORAGE_BOOKINGS = 'c4r_bookings_v2';
+const STORAGE_SETTINGS = 'c4r_settings_v2';
+
+const DEFAULT_SERVICES = [
+  { id: 'autoservis', name: 'Autoservis', icon: '🔧', desc: 'Kompletný servis a opravy vozidiel do 3,5 t. Pravidelná údržba, mechanické opravy.', duration: 120, price: 'od 45 €' },
+  { id: 'pneuservis', name: 'Pneuservis', icon: '🛞', desc: 'Kompletné pneuservisné služby vrátane prezutia, vyváženia, TPMS a uskladnenia.', duration: 60, price: 'od 35 €' },
+  { id: 'klimatizacia', name: 'Servis klimatizácie', icon: '❄️', desc: 'Plnenie chladiva R134a a R1234yf, detekcja úniku, oprava zariadením BOSCH.', duration: 90, price: 'od 65 €' },
+  { id: 'diagnostika', name: 'Diagnostika', icon: '🔍', desc: 'Čítanie a mazanie chybových kódov, live data, kódovanie, hľadanie závad.', duration: 60, price: 'od 45 €' },
+];
+
+const DEFAULT_SETTINGS = {
+  companyName: 'C4R Autoservis',
+  companyEmail: 'info@c4r.sk',
+  companyPhone: '+421 900 000 000',
+  companyAddress: 'Šaca 123, 044 01 Košice',
+  ico: '12345678',
+  dic: 'SK1234567890',
+  emailMode: 'mailto'
+};
+
+let state = {
+  services: [],
+  bookings: [],
+  settings: {},
+  adminFilter: 'all'
+};
+
+const STATUS_LABELS = {
+  pending: { label: 'Na schválenie', color: 'warning' },
+  confirmed: { label: 'Potvrdené', color: 'info' },
+  in_progress: { label: 'Na dielni', color: 'info' },
+  completed: { label: 'Hotové', color: 'success' },
+  cancelled: { label: 'Zrušené', color: 'danger' }
+};
+
+function loadData() {
+  state.services = JSON.parse(localStorage.getItem(STORAGE_SERVICES)) || DEFAULT_SERVICES;
+  state.bookings = (JSON.parse(localStorage.getItem(STORAGE_BOOKINGS)) || []).map(b => ({
+    ...b,
+    start: new Date(b.start),
+    end: new Date(b.end),
+    createdAt: new Date(b.createdAt)
+  }));
+  state.settings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS)) || DEFAULT_SETTINGS;
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_SERVICES, JSON.stringify(state.services));
+  localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(state.bookings));
+  localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(state.settings));
+}
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderStaffDashboard() {
+  const pendingCount = state.bookings.filter(b => b.status === 'pending').length;
+  const inProgressCount = state.bookings.filter(b => b.status === 'in_progress').length;
+  const completedCount = state.bookings.filter(b => b.status === 'completed').length;
+
+  document.getElementById('stat-pending').textContent = pendingCount;
+  document.getElementById('stat-inprogress').textContent = inProgressCount;
+  document.getElementById('stat-completed').textContent = completedCount;
+  document.getElementById('stat-total').textContent = state.bookings.length;
+
+  const serviceMap = Object.fromEntries(state.services.map(s => [s.id, s]));
+
+  // Recent table (last 5)
+  const sorted = [...state.bookings].sort((a, b) => b.createdAt - a.createdAt);
+  const recentTbody = document.getElementById('admin-recent-tbody');
+  if (sorted.length === 0) {
+    recentTbody.innerHTML = '<tr><td colspan="5" class="empty-state">Žiadne rezervácie</td></tr>';
+  } else {
+    recentTbody.innerHTML = sorted.slice(0, 5).map(b => `
+      <tr>
+        <td style="font-family: var(--font-mono); font-weight: 600;">${new Date(b.start).toLocaleString('sk-SK', { dateStyle: 'short', timeStyle: 'short' })}</td>
+        <td>${serviceMap[b.serviceId]?.icon || '🔧'} ${serviceMap[b.serviceId]?.name || b.serviceId}</td>
+        <td><strong>${b.customerName}</strong><br><span style="font-size: 0.85rem; color: var(--fg-muted);">${b.car || '—'}</span></td>
+        <td><span class="status-badge ${b.status}">${STATUS_LABELS[b.status]?.label || b.status}</span></td>
+        <td>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="openBookingModal('${b.id}')">Spravovať</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // All bookings table with filter
+  let filtered = sorted;
+  if (state.adminFilter !== 'all') {
+    filtered = sorted.filter(b => b.status === state.adminFilter);
+  }
+
+  const allTbody = document.getElementById('admin-all-tbody');
+  if (filtered.length === 0) {
+    allTbody.innerHTML = '<tr><td colspan="7" class="empty-state">Žiadne rezervácie vyhovujúce filtrovaniu</td></tr>';
+  } else {
+    allTbody.innerHTML = filtered.map(b => `
+      <tr>
+        <td style="font-family: var(--font-mono); font-weight: 700; color: var(--accent);">${b.code}</td>
+        <td style="font-family: var(--font-mono);">${new Date(b.start).toLocaleString('sk-SK', { dateStyle: 'short', timeStyle: 'short' })}</td>
+        <td>${serviceMap[b.serviceId]?.icon || '🔧'} ${serviceMap[b.serviceId]?.name || b.serviceId}</td>
+        <td><strong>${b.customerName}</strong></td>
+        <td>${b.customerPhone}<br><span style="font-size: 0.85rem; color: var(--fg-muted);">${b.car || '—'}</span></td>
+        <td>
+          <select class="form-input" onchange="updateBookingStatus('${b.id}', this.value)" style="padding: 0.375rem 0.75rem; font-size: 0.85rem; width: 100%; min-width: 140px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--fg-primary); background: var(--bg-surface);">
+            ${Object.keys(STATUS_LABELS).map(s => `<option value="${s}" ${b.status === s ? 'selected' : ''}>${STATUS_LABELS[s].label}</option>`).join('')}
+          </select>
+        </td>
+        <td>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="openBookingModal('${b.id}')">Otvoriť</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // Services table
+  const servicesTbody = document.getElementById('admin-services-tbody');
+  if (state.services.length === 0) {
+    servicesTbody.innerHTML = '<tr><td colspan="6" class="empty-state">Žiadne služby</td></tr>';
+  } else {
+    servicesTbody.innerHTML = state.services.map(s => `
+      <tr>
+        <td style="font-size: 1.5rem; text-align: center;">${s.icon}</td>
+        <td style="font-weight: 700;">${s.name}</td>
+        <td style="color: var(--fg-muted); font-size: 0.9rem; max-width: 300px;">${s.desc}</td>
+        <td style="font-family: var(--font-mono);">${s.duration} min</td>
+        <td style="font-family: var(--font-mono); font-weight: 700; color: var(--accent);">${s.price}</td>
+        <td>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="openEditServiceModal('${s.id}')">Upraviť</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+}
+
+/* ============================================================
+   MODALS & ACTIONS
+   ============================================================ */
+window.openBookingModal = function(id) {
+  const b = state.bookings.find(x => x.id === id);
+  if (!b) return;
+  const service = state.services.find(s => s.id === b.serviceId);
+
+  const content = document.getElementById('modal-content');
+  content.innerHTML = `
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.95rem;">
+      <div><strong>Aktuálny stav:</strong><br><span class="status-badge ${b.status}" style="margin-top: 0.25rem;">${STATUS_LABELS[b.status]?.label || b.status}</span></div>
+      <div><strong>Služba:</strong><br>${service?.icon || ''} ${service?.name || b.serviceId}</div>
+      <div><strong>Zákazník:</strong><br>${b.customerName}</div>
+      <div><strong>Telefón:</strong><br><a href="tel:${b.customerPhone}" style="color: var(--accent);">${b.customerPhone}</a></div>
+      <div><strong>E-mail:</strong><br>${b.customerEmail || '—'}</div>
+      <div><strong>Vozidlo:</strong><br>${b.car || '—'}</div>
+      <div style="grid-column: span 2;"><strong>Dátum a čas:</strong><br>${new Date(b.start).toLocaleString('sk-SK')}</div>
+      ${b.note ? `<div style="grid-column: span 2;"><strong>Poznámka:</strong><br>${b.note}</div>` : ''}
+    </div>
+  `;
+
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-primary" type="button" onclick="openEditBookingModal('${b.id}')">Upraviť údaje</button>
+    <button class="btn btn-secondary" type="button" style="background: var(--warning-soft); color: var(--warning);" onclick="updateBookingStatus('${b.id}', 'confirmed')">Potvrdiť</button>
+    <button class="btn btn-secondary" type="button" style="background: var(--info-soft); color: var(--info);" onclick="updateBookingStatus('${b.id}', 'in_progress')">Na dielni</button>
+    <button class="btn btn-primary" type="button" style="background: var(--success);" onclick="updateBookingStatus('${b.id}', 'completed')">Hotové</button>
+    <button class="btn btn-secondary" type="button" style="background: var(--danger-soft); color: var(--danger);" onclick="updateBookingStatus('${b.id}', 'cancelled')">Zrušiť</button>
+  `;
+
+  document.getElementById('modal-title').textContent = `Detail rezervácie ${b.code}`;
+  document.getElementById('modal-overlay').classList.add('open');
+};
+
+window.openEditBookingModal = function(id) {
+  const b = state.bookings.find(x => x.id === id);
+  if (!b) return;
+
+  const content = document.getElementById('modal-content');
+  content.innerHTML = `
+    <form id="edit-booking-form" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div class="form-group">
+        <label class="form-label">Meno a priezvisko</label>
+        <input type="text" class="form-input" name="customerName" value="${b.customerName}" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Telefón</label>
+          <input type="tel" class="form-input" name="customerPhone" value="${b.customerPhone}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">E-mail</label>
+          <input type="email" class="form-input" name="customerEmail" value="${b.customerEmail || ''}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Auto (Značka / SPZ)</label>
+        <input type="text" class="form-input" name="car" value="${b.car || ''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Poznámka</label>
+        <textarea class="form-input" name="note" rows="3">${b.note || ''}</textarea>
+      </div>
+    </form>
+  `;
+
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-primary" type="button" onclick="submitEditBooking('${b.id}')">Uložiť zmeny</button>
+    <button class="btn btn-secondary" type="button" onclick="openBookingModal('${b.id}')">Späť</button>
+  `;
+
+  document.getElementById('modal-title').textContent = `Upraviť rezerváciu ${b.code}`;
+};
+
+window.submitEditBooking = function(id) {
+  const form = document.getElementById('edit-booking-form');
+  const b = state.bookings.find(x => x.id === id);
+  if (b) {
+    b.customerName = form.customerName.value.trim();
+    b.customerPhone = form.customerPhone.value.trim();
+    b.customerEmail = form.customerEmail.value.trim();
+    b.car = form.car.value.trim();
+    b.note = form.note.value.trim();
+    saveData();
+    renderStaffDashboard();
+    openBookingModal(id);
+    showToast('Údaje rezervácie boli úspešne upravené.', 'success');
+  }
+};
+
+window.updateBookingStatus = function(id, status) {
+  const b = state.bookings.find(x => x.id === id);
+  if (b) {
+    const oldStatus = b.status;
+    b.status = status;
+    saveData();
+    renderStaffDashboard();
+    closeModal();
+    showToast(`Stav rezervácie ${b.code} zmenený na: ${STATUS_LABELS[status]?.label}`, 'success');
+
+    if (status === 'completed' && oldStatus !== 'completed') {
+      triggerCustomerCompletionNotification(b);
+    }
+  }
+};
+
+window.closeModal = function() {
+  document.getElementById('modal-overlay').classList.remove('open');
+};
+
+function openNewAppointmentModal() {
+  const content = document.getElementById('modal-content');
+  content.innerHTML = `
+    <form id="admin-add-form" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div class="form-group">
+        <label class="form-label">Služba</label>
+        <select class="form-input" name="serviceId">
+          ${state.services.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Meno</label>
+          <input type="text" class="form-input" name="customerName" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telefón</label>
+          <input type="tel" class="form-input" name="customerPhone" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">E-mail</label>
+          <input type="email" class="form-input" name="customerEmail">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Auto</label>
+          <input type="text" class="form-input" name="car">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Dátum a čas</label>
+          <input type="datetime-local" class="form-input" name="start" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stav auta</label>
+          <select class="form-input" name="status">
+            <option value="confirmed">Potvrdený termín</option>
+            <option value="pending">Čaká na schválenie</option>
+            <option value="in_progress">Pracuje sa</option>
+            <option value="completed">Hotové</option>
+          </select>
+        </div>
+      </div>
+    </form>
+  `;
+
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-primary" type="button" onclick="submitAdminAddForm()">Vytvoriť rezerváciu</button>
+    <button class="btn btn-secondary" type="button" onclick="closeModal()">Zrušiť</button>
+  `;
+
+  document.getElementById('modal-title').textContent = 'Pridať novú rezerváciu';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+window.submitAdminAddForm = function() {
+  const form = document.getElementById('admin-add-form');
+  const fd = new FormData(form);
+  const service = state.services.find(s => s.id === fd.get('serviceId'));
+  const start = new Date(fd.get('start'));
+
+  if (!fd.get('customerName') || !fd.get('customerPhone') || isNaN(start)) {
+    showToast('Vyplňte povinné polia.', 'warning');
+    return;
+  }
+
+  const newB = {
+    id: 'b_' + Date.now(),
+    code: 'C4R-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+    serviceId: fd.get('serviceId'),
+    customerName: fd.get('customerName'),
+    customerPhone: fd.get('customerPhone'),
+    customerEmail: fd.get('customerEmail'),
+    car: fd.get('car') || 'Nezadané',
+    note: 'Pridané administrátorom',
+    start,
+    end: new Date(start.getTime() + service.duration * 60000),
+    status: fd.get('status'),
+    createdAt: new Date()
+  };
+
+  state.bookings.push(newB);
+  saveData();
+  renderStaffDashboard();
+  closeModal();
+  showToast('Nová rezervácia úspešne pridaná.', 'success');
+};
+
+function openNewServiceModal() {
+  const content = document.getElementById('modal-content');
+  content.innerHTML = `
+    <form id="admin-service-form" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Názov služby</label>
+          <input type="text" class="form-input" name="name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ikona (Emoji)</label>
+          <input type="text" class="form-input" name="icon" value="🔧" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Popis</label>
+        <textarea class="form-input" name="desc" rows="2" required></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Trvanie (min)</label>
+          <input type="number" class="form-input" name="duration" value="60" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cena</label>
+          <input type="text" class="form-input" name="price" value="od 49 €" required>
+        </div>
+      </div>
+    </form>
+  `;
+
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-primary" type="button" onclick="submitServiceForm()">Uložiť službu</button>
+    <button class="btn btn-secondary" type="button" onclick="closeModal()">Zrušiť</button>
+  `;
+
+  document.getElementById('modal-title').textContent = 'Pridať novú službu';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+window.openEditServiceModal = function(id) {
+  const s = state.services.find(x => x.id === id);
+  if (!s) return;
+
+  const content = document.getElementById('modal-content');
+  content.innerHTML = `
+    <form id="admin-service-form" style="display: flex; flex-direction: column; gap: 1rem;">
+      <input type="hidden" name="id" value="${s.id}">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Názov služby</label>
+          <input type="text" class="form-input" name="name" value="${s.name}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ikona (Emoji)</label>
+          <input type="text" class="form-input" name="icon" value="${s.icon}" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Popis</label>
+        <textarea class="form-input" name="desc" rows="2" required>${s.desc}</textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Trvanie (min)</label>
+          <input type="number" class="form-input" name="duration" value="${s.duration}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cena</label>
+          <input type="text" class="form-input" name="price" value="${s.price}" required>
+        </div>
+      </div>
+    </form>
+  `;
+
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-primary" type="button" onclick="submitServiceForm()">Uložiť zmeny</button>
+    <button class="btn btn-secondary" type="button" style="background: var(--danger-soft); color: var(--danger);" onclick="deleteService('${s.id}')">Vymazať</button>
+    <button class="btn btn-secondary" type="button" onclick="closeModal()">Zrušiť</button>
+  `;
+
+  document.getElementById('modal-title').textContent = 'Upraviť službu';
+  document.getElementById('modal-overlay').classList.add('open');
+};
+
+window.submitServiceForm = function() {
+  const form = document.getElementById('admin-service-form');
+  const fd = new FormData(form);
+  const id = fd.get('id') || 's_' + Date.now();
+
+  const data = {
+    id,
+    name: fd.get('name'),
+    icon: fd.get('icon'),
+    desc: fd.get('desc'),
+    duration: parseInt(fd.get('duration'), 10) || 60,
+    price: fd.get('price')
+  };
+
+  const idx = state.services.findIndex(x => x.id === id);
+  if (idx >= 0) state.services[idx] = data;
+  else state.services.push(data);
+
+  saveData();
+  renderStaffDashboard();
+  closeModal();
+  showToast('Služba úspešne uložená.', 'success');
+};
+
+window.deleteService = function(id) {
+  state.services = state.services.filter(x => x.id !== id);
+  saveData();
+  renderStaffDashboard();
+  closeModal();
+  showToast('Služba vymazaná.', 'warning');
+};
+
+/* ============================================================
+   TOASTS
+   ============================================================ */
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = {
+    success: '✓',
+    info: '!',
+    warning: '⚠',
+    danger: '✕'
+  };
+  toast.innerHTML = `<span style="font-weight: 700;">${icons[type] || icons.success}</span><span style="flex: 1; font-size: 0.9rem;">${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 5000);
+}
+
+function triggerCustomerCompletionNotification(booking) {
+  const service = state.services.find(s => s.id === booking.serviceId);
+  console.log(`[SMS/EMAIL PRE ZÁKAZNÍKA ${booking.customerEmail || booking.customerPhone}] Vaše vozidlo (${booking.car}) pre službu ${service?.name} je HOTOVÉ a pripravené na prevzatie v C4R Autoservis!`);
+  showToast(`🔔 Upozornenie pre zákazníka: Vozidlo je HOTOVÉ a pripravené!`, 'info');
+}
+
+/* ============================================================
+   EVENT LISTENERS
+   ============================================================ */
+function initEventListeners() {
+  // Sidebar toggle
+  document.getElementById('sidebar-toggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // Tabs
+  document.querySelectorAll('.sidebar-link[data-tab]').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelectorAll('.sidebar-link[data-tab]').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      const tab = link.dataset.tab;
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.getElementById('page-title').textContent = link.querySelector('span').textContent;
+      document.getElementById('sidebar').classList.remove('open');
+    });
+  });
+
+  // Booking filters
+  document.querySelectorAll('#booking-filters .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#booking-filters .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.adminFilter = btn.dataset.filter;
+      renderStaffDashboard();
+    });
+  });
+
+  // Settings form
+  document.getElementById('settings-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const form = e.target;
+    state.settings = {
+      companyName: form.companyName.value,
+      companyEmail: form.companyEmail.value,
+      companyPhone: form.companyPhone.value,
+      companyAddress: form.companyAddress.value,
+      ico: form.ico.value,
+      dic: form.dic.value,
+      emailMode: form.emailMode.value
+    };
+    saveData();
+    showToast('Firemné nastavenia úspešne uložené.', 'success');
+  });
+
+  // Action buttons
+  document.getElementById('btn-new-appointment').addEventListener('click', openNewAppointmentModal);
+  document.getElementById('btn-add-service').addEventListener('click', openNewServiceModal);
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    sessionStorage.removeItem('c4r_auth');
+    window.location.href = 'login.html';
+  });
+
+  // Close modal on overlay click
+  document.getElementById('modal-overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function initApp() {
+  loadData();
+  renderStaffDashboard();
+  initEventListeners();
+
+  // Populate settings form
+  const form = document.getElementById('settings-form');
+  if (form) {
+    form.companyName.value = state.settings.companyName;
+    form.companyEmail.value = state.settings.companyEmail;
+    form.companyPhone.value = state.settings.companyPhone;
+    form.companyAddress.value = state.settings.companyAddress;
+    form.ico.value = state.settings.ico;
+    form.dic.value = state.settings.dic;
+    form.emailMode.value = state.settings.emailMode;
+  }
+}
+
+initApp();
+</script>
+</body>
+</html>
