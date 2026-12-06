@@ -127,7 +127,7 @@ app.patch('/api/bookings/:id', (req, res) => {
   bookings[idx].status = status;
   writeBookings(bookings);
   res.json({ success: true, booking: bookings[idx] });
-}););
+});
 
 // Health check
 app.get('/health', (req, res) => res.json({ ok: true }));
