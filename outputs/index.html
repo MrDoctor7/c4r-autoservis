@@ -357,7 +357,7 @@ section { padding: 5rem 0; }
         <!-- Step 3: Contact & Submit -->
         <div class="form-step" data-step="3">
           <h3 style="margin-bottom: 1.5rem; font-size: 1.25rem;">3. Kontaktné údaje</h3>
-          <form id="booking-form" onsubmit="return handleBookingSubmit(event)">
+          <form id="booking-form">
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Meno a priezvisko *</label>
@@ -692,6 +692,13 @@ function initPublicBooking() {
     renderPublicSite();
     setBookingStep(1);
   });
+
+  // Form submit
+  const form = document.getElementById('booking-form');
+  if (form) {
+    form.replaceWith(form.cloneNode(true));
+    document.getElementById('booking-form').addEventListener('submit', window.handleBookingSubmit);
+  }
 }
 
 window.handleBookingSubmit = async function(e) {
