@@ -712,6 +712,7 @@ window.openBookingModal = function(id) {
     <button class="btn btn-secondary" type="button" style="background: var(--info-soft); color: var(--info);" onclick="updateBookingStatus('${b.id}', 'in_progress')">Na dielni</button>
     <button class="btn btn-primary" type="button" style="background: var(--success);" onclick="updateBookingStatus('${b.id}', 'completed')">Hotové</button>
     <button class="btn btn-secondary" type="button" style="background: var(--danger-soft); color: var(--danger);" onclick="updateBookingStatus('${b.id}', 'cancelled')">Zrušiť</button>
+    <button class="btn btn-secondary" type="button" style="background: var(--danger); color: var(--fg-inverse);" onclick="deleteBooking('${b.id}')">Vymazať</button>
   `;
 
   document.getElementById('modal-title').textContent = `Detail rezervácie ${b.code}`;
@@ -798,6 +799,32 @@ window.updateBookingStatus = async function(id, status) {
 
   if (status === 'completed' && oldStatus !== 'completed') {
     triggerCustomerCompletionNotification(b);
+  }
+};
+
+window.deleteBooking = async function(id) {
+  const b = state.bookings.find(x => x.id === id);
+  if (!b) return;
+
+  if (!confirm(`Naozaj chcete vymazať rezerváciu ${b.code} (${b.customerName})? Toto sa nedá vrátiť.`)) {
+    return;
+  }
+
+  state.bookings = state.bookings.filter(x => x.id !== id);
+  saveData();
+  renderStaffDashboard();
+  closeModal();
+
+  // Sync na server
+  try {
+    await fetch(`/api/bookings/${id}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    showToast(`Rezervácia ${b.code} vymazaná.`, 'warning');
+  } catch (err) {
+    console.warn('⚠️ Nepodarilo sa vymazať na serveri:', err);
+    showToast('Vymazané lokálne, server sync zlyhal.', 'warning');
   }
 };
 

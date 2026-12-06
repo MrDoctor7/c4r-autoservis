@@ -129,6 +129,17 @@ app.patch('/api/bookings/:id', (req, res) => {
   res.json({ success: true, booking: bookings[idx] });
 });
 
+// API: Vymazanie rezervácie
+app.delete('/api/bookings/:id', (req, res) => {
+  const { id } = req.params;
+  let bookings = readBookings();
+  const idx = bookings.findIndex(b => b.id === id);
+  if (idx === -1) return res.status(404).json({ error: 'Not found' });
+  const deleted = bookings.splice(idx, 1)[0];
+  writeBookings(bookings);
+  res.json({ success: true, deleted });
+});
+
 // Health check
 app.get('/health', (req, res) => res.json({ ok: true }));
 
