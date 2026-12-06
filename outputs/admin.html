@@ -252,6 +252,7 @@ tr:hover td { background: var(--bg-elevated); }
 .toast.warning { border-left: 4px solid var(--warning); }
 .toast.danger { border-left: 4px solid var(--danger); }
 @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 /* Responsive */
 @media (max-width: 1024px) {
@@ -368,6 +369,9 @@ tr:hover td { background: var(--bg-elevated); }
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">Posledné prichádzajúce</h2>
+              <button class="btn btn-secondary btn-sm" id="btn-refresh-bookings" title="Obnoviť zo servera">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              </button>
             </div>
             <div class="table-wrapper">
               <table>
@@ -565,21 +569,36 @@ const STATUS_LABELS = {
   cancelled: { label: 'Zrušené', color: 'danger' }
 };
 
-function loadData() {
+async function loadData() {
   state.services = JSON.parse(localStorage.getItem(STORAGE_SERVICES)) || DEFAULT_SERVICES;
-  state.bookings = (JSON.parse(localStorage.getItem(STORAGE_BOOKINGS)) || []).map(b => ({
-    ...b,
-    start: new Date(b.start),
-    end: new Date(b.end),
-    createdAt: new Date(b.createdAt)
-  }));
   state.settings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS)) || DEFAULT_SETTINGS;
+
+  // Načítaj rezervácie z backendu (shared storage)
+  try {
+    const resp = await fetch('/api/bookings');
+    const bookings = await resp.json();
+    state.bookings = bookings.map(b => ({
+      ...b,
+      start: new Date(b.start),
+      end: new Date(b.end),
+      createdAt: new Date(b.createdAt)
+    }));
+  } catch (err) {
+    console.warn('⚠️ Nepodarilo sa načítať rezervácie zo servera, skúšam localStorage:', err);
+    state.bookings = (JSON.parse(localStorage.getItem(STORAGE_BOOKINGS)) || []).map(b => ({
+      ...b,
+      start: new Date(b.start),
+      end: new Date(b.end),
+      createdAt: new Date(b.createdAt)
+    }));
+  }
 }
 
 function saveData() {
   localStorage.setItem(STORAGE_SERVICES, JSON.stringify(state.services));
-  localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(state.bookings));
   localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(state.settings));
+  // Bookings sa ukladajú na server, tu len cache
+  localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(state.bookings));
 }
 
 /* ============================================================
@@ -755,19 +774,30 @@ window.submitEditBooking = function(id) {
   }
 };
 
-window.updateBookingStatus = function(id, status) {
+window.updateBookingStatus = async function(id, status) {
   const b = state.bookings.find(x => x.id === id);
-  if (b) {
-    const oldStatus = b.status;
-    b.status = status;
-    saveData();
-    renderStaffDashboard();
-    closeModal();
-    showToast(`Stav rezervácie ${b.code} zmenený na: ${STATUS_LABELS[status]?.label}`, 'success');
+  if (!b) return;
 
-    if (status === 'completed' && oldStatus !== 'completed') {
-      triggerCustomerCompletionNotification(b);
-    }
+  const oldStatus = b.status;
+  b.status = status;
+  saveData();
+  renderStaffDashboard();
+  closeModal();
+  showToast(`Stav rezervácie ${b.code} zmenený na: ${STATUS_LABELS[status]?.label}`, 'success');
+
+  // Sync na server
+  try {
+    await fetch(`/api/bookings/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+  } catch (err) {
+    console.warn('⚠️ Nepodarilo sa zmenením stavu na serveri:', err);
+  }
+
+  if (status === 'completed' && oldStatus !== 'completed') {
+    triggerCustomerCompletionNotification(b);
   }
 };
 
@@ -1037,6 +1067,29 @@ function initEventListeners() {
       state.adminFilter = btn.dataset.filter;
       renderStaffDashboard();
     });
+  });
+
+  // Refresh bookings from server
+  document.getElementById('btn-refresh-bookings')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btn-refresh-bookings');
+    btn.style.animation = 'spin 1s linear infinite';
+    try {
+      const resp = await fetch('/api/bookings');
+      const bookings = await resp.json();
+      state.bookings = bookings.map(b => ({
+        ...b,
+        start: new Date(b.start),
+        end: new Date(b.end),
+        createdAt: new Date(b.createdAt)
+      }));
+      saveData();
+      renderStaffDashboard();
+      showToast('Rezervácie aktualizované zo servera', 'success');
+    } catch (err) {
+      showToast('Nepodarilo sa obnoviť zo servera', 'danger');
+    } finally {
+      btn.style.animation = '';
+    }
   });
 
   // Settings form
