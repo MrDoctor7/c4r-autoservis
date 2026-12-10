@@ -33,8 +33,13 @@ const smtpPort = parseInt(process.env.SMTP_PORT) || (isSecure ? 465 : 587);
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com',
+<<<<<<< HEAD
   port: smtpPort,
   secure: isSecure,
+=======
+  port: parseInt(process.env.SMTP_PORT) || 587,
+  secure: true,
+>>>>>>> 5e209bb3849051a5114b05e71c63867dce41531e
   auth: {
     user: process.env.SMTP_USER || 'placeholder@example.com',
     pass: process.env.SMTP_PASS || 'placeholder-password'
@@ -211,6 +216,9 @@ app.get('/health', (req, res) => res.json({ ok: true }));
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 C4R Autoservis server beží na porte ${PORT}`);
 });
+<<<<<<< HEAD
 
 // Udržuj proces nažive pre Render free tier (predchádza idle killu)
 setInterval(() => {}, 1000 * 60 * 14); // 14 minút
+=======
+>>>>>>> 5e209bb3849051a5114b05e71c63867dce41531e
