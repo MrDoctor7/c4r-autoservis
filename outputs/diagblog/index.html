@@ -84,7 +84,7 @@ img { max-width: 100%; height: auto; display: block; }
 .menu-toggle { display: none; flex-direction: column; gap: 6px; width: 30px; height: 24px; cursor: pointer; z-index: 101; }
 .menu-toggle span { display: block; width: 100%; height: 2px; background: var(--fg-primary); transition: var(--transition); }
 @media (max-width: 768px) {
-  .nav-menu { position: fixed; inset: 0; background: var(--bg-base); flex-direction: column; justify-content: center; padding: 2rem; transform: translateX(100%); transition: transform var(--transition); z-index: 100; }
+  .nav-menu { position: fixed; top: 0; right: 0; width: 260px; height: 100vh; background: var(--bg-base); flex-direction: column; padding: 6rem 1.5rem 2rem; transform: translateX(100%); transition: transform var(--transition); z-index: 100; }
   .nav-menu.open { transform: translateX(0); }
   .menu-toggle { display: flex; }
 }
