@@ -148,6 +148,8 @@ section { padding: 5rem 0; }
 /* Services Section */
 .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
 @media (max-width: 968px) { .services-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
+.service-card-link { display: block; text-decoration: none; color: inherit; }
+.service-card-link:hover { text-decoration: none; }
 .service-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-slow); display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
 .service-card:hover { border-color: var(--border-strong); transform: translateY(-4px); box-shadow: var(--shadow-lg); }
 .service-icon-box { width: 56px; height: 56px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 1.5rem; }
@@ -244,19 +246,19 @@ textarea.form-input { min-height: 120px; resize: vertical; }
   <!-- Header -->
   <header class="header">
     <div class="container header-inner">
-      <a href="#home" class="logo">
+      <a href="/" class="logo">
         <img class="logo-img" src="https://c4r.sk/wp-content/uploads/2021/04/LogoWWW.png" alt="C4R Autoservis logo">
       </a>
       <nav class="nav-menu" id="nav-menu">
-        <a href="#home" class="nav-link">O NÁS</a>
-        <a href="#services" class="nav-link">PONÚKAME</a>
-        <a href="#booking" class="nav-link">OBJEDNAJ SA</a>
-        <a href="#" class="nav-link">DiagBLOG</a>
-        <a href="#" class="nav-link">CENNÍK</a>
-        <a href="#contact" class="nav-link">KONTAKT</a>
+        <a href="/" class="nav-link">O NÁS</a>
+        <a href="/ponukame/" class="nav-link">PONÚKAME</a>
+        <a href="/objednaj-sa/" class="nav-link">OBJEDNAJ SA</a>
+        <a href="/diagblog/" class="nav-link">DiagBLOG</a>
+        <a href="/cennik/" class="nav-link">CENNÍK</a>
+        <a href="/kontakt/" class="nav-link">KONTAKT</a>
       </nav>
       <div class="header-actions">
-        <a href="#booking" class="btn btn-primary">OBJEDNAŤ TERMÍN</a>
+        <a href="/objednaj-sa/" class="btn btn-primary">OBJEDNAŤ TERMÍN</a>
         <div class="menu-toggle" id="menu-toggle" aria-label="Menu">
           <span></span><span></span><span></span>
         </div>
@@ -272,8 +274,8 @@ textarea.form-input { min-height: 120px; resize: vertical; }
         <h1 class="hero-title">C4R AUTOSERVIS <span>AUTOSERVIS I PNEUSERVIS</span></h1>
         <p class="hero-text">Špecializujeme sa na diagnostiku, servis a údržbu moderných vozidiel do 3,5 t. Poskytujeme komplexné služby autoservisu, pneuservisu, pokročilej diagnostiky a servisu automobilových klimatizácií.</p>
         <div class="hero-buttons">
-          <a href="#booking" class="btn btn-primary btn-lg">Objednaj sa</a>
-          <a href="#services" class="btn btn-secondary btn-lg">Ponúkame</a>
+          <a href="/objednaj-sa/" class="btn btn-primary btn-lg">Objednaj sa</a>
+          <a href="/ponukame/" class="btn btn-secondary btn-lg">Ponúkame</a>
         </div>
       </div>
       <div class="hero-card">
@@ -316,24 +318,30 @@ textarea.form-input { min-height: 120px; resize: vertical; }
         <h2 class="section-title">Komplexné služby pre vaše vozidlo</h2>
       </div>
       <div class="services-grid">
-        <div class="service-card">
-          <div class="service-icon-box">🔧</div>
-          <h3>Autoservis</h3>
-          <p>Diagnostika s použitím live data, oprava elektroinštalácie, mechanické opravy a iné.</p>
-          <div class="service-meta">Komplexná údržba a opravy vozidiel</div>
-        </div>
-        <div class="service-card">
-          <div class="service-icon-box">🛞</div>
-          <h3>Pneuservis</h3>
-          <p>Kompletné pneuservisné služby vrátane uskladnenia.</p>
-          <div class="service-meta">Prezovanie, vyváženie, uskladnenie</div>
-        </div>
-        <div class="service-card">
-          <div class="service-icon-box">❄️</div>
-          <h3>Klimatizácia</h3>
-          <p>Údržba a servis klimatizácie vozidla (aj pre elektromobily a hybridy).</p>
-          <div class="service-meta">Plnenie, úniky, oprava</div>
-        </div>
+        <a href="/ponukame/" class="service-card-link">
+          <div class="service-card">
+            <div class="service-icon-box">🔧</div>
+            <h3>Autoservis</h3>
+            <p>Diagnostika s použitím live data, oprava elektroinštalácie, mechanické opravy a iné.</p>
+            <div class="service-meta">Komplexná údržba a opravy vozidiel</div>
+          </div>
+        </a>
+        <a href="/ponukame/" class="service-card-link">
+          <div class="service-card">
+            <div class="service-icon-box">🛞</div>
+            <h3>Pneuservis</h3>
+            <p>Kompletné pneuservisné služby vrátane uskladnenia.</p>
+            <div class="service-meta">Prezovanie, vyváženie, uskladnenie</div>
+          </div>
+        </a>
+        <a href="/ponukame/" class="service-card-link">
+          <div class="service-card">
+            <div class="service-icon-box">❄️</div>
+            <h3>Klimatizácia</h3>
+            <p>Údržba a servis klimatizácie vozidla (aj pre elektromobily a hybridy).</p>
+            <div class="service-meta">Plnenie, úniky, oprava</div>
+          </div>
+        </a>
       </div>
     </div>
   </section>
@@ -360,7 +368,7 @@ textarea.form-input { min-height: 120px; resize: vertical; }
           </div>
           <div class="form-group">
             <label class="form-label" for="phone">Vaše telefónne číslo <span aria-hidden="true">*</span></label>
-            <input type="tel" class="form-input" id="phone" name="phone" placeholder="+421 908 828 458" required autocomplete="tel">
+            <input type="tel" class="form-input" id="phone" name="phone" placeholder="+421 900 000 000" required autocomplete="tel">
           </div>
           <div class="form-group">
             <label class="form-label" for="service">Typ služby <span aria-hidden="true">*</span></label>
@@ -409,14 +417,14 @@ textarea.form-input { min-height: 120px; resize: vertical; }
             <div class="contact-icon">📞</div>
             <div class="contact-info">
               <h4>Zavolajte nám</h4>
-              <p><a href="tel:+421908828458">+421 908 828 458</a><br><span style="font-size: 0.9rem; color: var(--fg-muted);">Po–Pi 8:00–17:00, rádi poradíme</span></p>
+              <p><a href="tel:+421900000000">+421 900 000 000</a><br><span style="font-size: 0.9rem; color: var(--fg-muted);">Po–Pi 8:00–17:00, rádi poradíme</span></p>
             </div>
           </div>
           <div class="contact-item">
             <div class="contact-icon">📧</div>
             <div class="contact-info">
               <h4>Napíšte nám</h4>
-              <p><a href="mailto:c4r.diely@gmail.com">c4r.diely@gmail.com</a><br><span style="font-size: 0.9rem; color: var(--fg-muted);">Odpovedáme do jedného pracovného dňa</span></p>
+              <p><a href="mailto:marcelko010802@gmail.com">marcelko010802@gmail.com</a><br><span style="font-size: 0.9rem; color: var(--fg-muted);">Odpovedáme do jedného pracovného dňa</span></p>
             </div>
           </div>
         </div>
@@ -445,7 +453,7 @@ textarea.form-input { min-height: 120px; resize: vertical; }
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a href="#home" class="logo" style="margin-bottom: 1rem;">
+          <a href="/" class="logo" style="margin-bottom: 1rem;">
             <img class="logo-img" src="https://c4r.sk/wp-content/uploads/2021/04/LogoWWW.png" alt="C4R Autoservis logo" style="height: 36px;">
           </a>
           <p class="footer-text">C4R AUTOSERVIS – AUTOSERVIS I PNEUSERVIS. Profesionálny servis vozidiel do 3,5 t, diagnostika, pneuservis a klimatizácie v Košiciach-Šaca.</p>
@@ -453,20 +461,20 @@ textarea.form-input { min-height: 120px; resize: vertical; }
         <div>
           <h4 style="font-weight: 700; margin-bottom: 1rem;">Rýchle odkazy</h4>
           <nav style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; color: var(--fg-muted);">
-            <a href="#home" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">O NÁS</a>
-            <a href="#services" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">PONÚKAME</a>
-            <a href="#booking" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">OBJEDNAJ SA</a>
-            <a href="#" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">DiagBLOG</a>
-            <a href="#" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">CENNÍK</a>
-            <a href="#contact" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">KONTAKT</a>
+            <a href="/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">O NÁS</a>
+            <a href="/ponukame/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">PONÚKAME</a>
+            <a href="/objednaj-sa/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">OBJEDNAJ SA</a>
+            <a href="/diagblog/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">DiagBLOG</a>
+            <a href="/cennik/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">CENNÍK</a>
+            <a href="/kontakt/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">KONTAKT</a>
           </nav>
         </div>
         <div>
           <h4 style="font-weight: 700; margin-bottom: 1rem;">Kontakt</h4>
           <nav style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; color: var(--fg-muted);">
             <div style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em; color: var(--fg-primary); font-weight: 600;">Nemessanyiho 8A, 04015 Košice-Šaca</div>
-            <a href="tel:+421908828458" style="transition: color var(--transition-fast);">+421 908 828 458</a>
-            <a href="mailto:c4r.diely@gmail.com" style="transition: color var(--transition-fast);">c4r.diely@gmail.com</a>
+            <a href="tel:+421900000000" style="transition: color var(--transition-fast);">+421 900 000 000</a>
+            <a href="mailto:marcelko010802@gmail.com" style="transition: color var(--transition-fast);">marcelko010802@gmail.com</a>
           </nav>
         </div>
       </div>

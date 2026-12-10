@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KONTAKT – C4R AUTOSERVIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS – C4R 2.0 (Industrial Minimalist)
+   ============================================================ */
+:root {
+  --bg-base: #09090B;
+  --bg-surface: #121216;
+  --bg-elevated: #1A1A20;
+  --bg-hover: #22222B;
+  --fg-primary: #FAFAFA;
+  --fg-muted: #A1A1AA;
+  --fg-subtle: #71717A;
+  --fg-inverse: #09090B;
+  --border: #27272A;
+  --border-strong: #3F3F46;
+  --accent: #FF5500;
+  --accent-hover: #E04B00;
+  --accent-soft: rgba(255, 85, 0, 0.12);
+  --accent-focus: rgba(255, 85, 0, 0.35);
+  --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+  --transition: 200ms cubic-bezier(.2,.8,.2,1);
+  --transition-fast: 120ms ease-out;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --header-h: 72px;
+  --max-w: 1280px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-base);
+  color: var(--fg-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; font-size: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; background: transparent; border: none; outline: none; }
+img { max-width: 100%; height: auto; display: block; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 1.5rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.75rem 1.5rem; font-weight: 600; border-radius: var(--radius-md);
+  transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast); white-space: nowrap;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--accent); color: var(--fg-inverse); }
+.btn-primary:hover { background: var(--accent-hover); box-shadow: 0 0 20px rgba(255,85,0,0.4); }
+
+.header {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+  background: rgba(9, 9, 11, 0.9); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); z-index: 100;
+  display: flex; align-items: center;
+}
+.header-inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.logo-img { height: 44px; width: auto; object-fit: contain; display: block; }
+
+.nav-menu { display: flex; align-items: center; gap: 2rem; }
+.nav-link { font-size: 0.95rem; font-weight: 500; color: var(--fg-muted); transition: color var(--transition); text-transform: uppercase; letter-spacing: 0.03em; }
+.nav-link:hover, .nav-link.active { color: var(--fg-primary); }
+.header-actions { display: flex; align-items: center; gap: 1rem; }
+
+.menu-toggle { display: none; flex-direction: column; gap: 6px; width: 30px; height: 24px; cursor: pointer; z-index: 101; }
+.menu-toggle span { display: block; width: 100%; height: 2px; background: var(--fg-primary); transition: var(--transition); }
+@media (max-width: 768px) {
+  .nav-menu { position: fixed; inset: 0; background: var(--bg-base); flex-direction: column; justify-content: center; padding: 2rem; transform: translateX(100%); transition: transform var(--transition); z-index: 100; }
+  .nav-menu.open { transform: translateX(0); }
+  .menu-toggle { display: flex; }
+}
+
+section { padding: 5rem 0; }
+
+.section-header { text-align: center; max-width: 600px; margin: 0 auto 4rem; }
+.section-subtitle { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.75rem; }
+.section-title { font-size: clamp(2rem, 3vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; }
+
+.contact-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; max-width: 900px; margin: 0 auto; }
+@media (max-width: 768px) { .contact-wrapper { grid-template-columns: 1fr; gap: 2rem; } }
+
+.contact-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-lg); }
+.contact-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--fg-primary); }
+.contact-item { display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start; }
+.contact-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 0.1rem; }
+.contact-info h4 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted); margin-bottom: 0.25rem; }
+.contact-info p, .contact-info a { font-size: 0.95rem; color: var(--fg-primary); line-height: 1.5; }
+.contact-info a { color: var(--accent); transition: color var(--transition-fast); }
+.contact-info a:hover { color: var(--accent-hover); }
+
+.hours-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-lg); }
+.hours-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--fg-primary); }
+.hours-table { width: 100%; border-collapse: collapse; }
+.hours-table td { padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; color: var(--fg-primary); }
+.hours-table tr:last-child td { border-bottom: none; }
+.hours-table td:first-child { font-weight: 600; color: var(--fg-muted); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em; width: 40%; }
+
+.invoice-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-lg); }
+.invoice-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--fg-primary); }
+.invoice-item { margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--fg-muted); }
+.invoice-item strong { color: var(--fg-primary); }
+
+.map-placeholder {
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  height: 300px; display: flex; align-items: center; justify-content: center;
+  color: var(--fg-subtle); font-size: 0.9rem; text-align: center; padding: 1rem;
+}
+
+.footer { background: var(--bg-surface); border-top: 1px solid var(--border); padding: 4rem 0 2rem; margin-top: 4rem; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; gap: 2rem; } }
+.footer-bottom { border-top: 1px solid var(--border); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--fg-subtle); flex-wrap: wrap; gap: 1rem; }
+.footer-text { color: var(--fg-muted); max-width: 380px; line-height: 1.6; }
+.footer-links { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }
+.footer-links a { font-size: 0.9rem; color: var(--fg-muted); transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em; }
+.footer-links a:hover { color: var(--accent); }
+.footer-bottom span { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+
+<div id="public-site">
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="/" class="logo">
+        <img class="logo-img" src="https://c4r.sk/wp-content/uploads/2021/04/LogoWWW.png" alt="C4R Autoservis logo">
+      </a>
+      <nav class="nav-menu" id="nav-menu">
+        <a href="/" class="nav-link">O NÁS</a>
+        <a href="/ponukame/" class="nav-link">PONÚKAME</a>
+        <a href="/objednaj-sa/" class="nav-link">OBJEDNAJ SA</a>
+        <a href="/diagblog/" class="nav-link">DiagBLOG</a>
+        <a href="/cennik/" class="nav-link">CENNÍK</a>
+        <a href="/kontakt/" class="nav-link active">KONTAKT</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/objednaj-sa/" class="btn btn-primary">OBJEDNAŤ TERMÍN</a>
+        <div class="menu-toggle" id="menu-toggle" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contact Section -->
+  <section id="kontakt" style="padding-top: calc(var(--header-h) + 2rem);">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-subtitle">KONTAKT</div>
+        <h2 class="section-title">Nechajte si skontrolovať auto tam, kde sa na ňo venujú čas.</h2>
+      </div>
+
+      <div class="contact-wrapper">
+        <div class="contact-card">
+          <h3>Kontaktujte nás</h3>
+          <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <div class="contact-info">
+              <h4>Adresa prevádzky</h4>
+              <p>Nemessanyiho 8A<br>04015 Košice-Šaca<br>Slovensko</p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">📞</div>
+            <div class="contact-info">
+              <h4>Telefónne číslo</h4>
+              <p><a href="tel:+421900000000">+421 900 000 000</a></p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">📧</div>
+            <div class="contact-info">
+              <h4>Elektronická pošta</h4>
+              <p><a href="mailto:marcelko010802@gmail.com">marcelko010802@gmail.com</a></p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🕐</div>
+            <div class="contact-info">
+              <h4>Otváracie hodiny</h4>
+              <p>Po – Pi: 08:00 – 17:00<br>So: zatvorené<br>Ne: zatvorené</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hours-card">
+          <h3>Otváracie hodiny</h3>
+          <table class="hours-table">
+            <tbody>
+              <tr><td>Pondelok</td><td>08:00 – 17:00</td></tr>
+              <tr><td>Utorok</td><td>08:00 – 17:00</td></tr>
+              <tr><td>Streda</td><td>08:00 – 17:00</td></tr>
+              <tr><td>Štvrtok</td><td>08:00 – 17:00</td></tr>
+              <tr><td>Piatok</td><td>08:00 – 17:00</td></tr>
+              <tr><td>Sobota</td><td>zatvorené</td></tr>
+              <tr><td>Nedeľa</td><td>zatvorené</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Invoice / company data -->
+      <div style="max-width: 900px; margin: 3rem auto 0;">
+        <div class="invoice-card">
+          <h3>Fakturačné údaje</h3>
+          <div class="invoice-item"><strong>Názov:</strong> C4R AUTOSERVIS</div>
+          <div class="invoice-item"><strong>Adresa:</strong> Nemessanyiho 8A, 04015 Košice-Šaca, Slovensko</div>
+          <div class="invoice-item"><strong>IČO:</strong> 47194731</div>
+          <div class="invoice-item"><strong>DIČ:</strong> 2023790692</div>
+          <div class="invoice-item"><strong>IČ DPH:</strong> SK2023790692</div>
+        </div>
+      </div>
+
+      <div style="max-width: 900px; margin: 3rem auto 0; text-align: center;">
+        <a href="/objednaj-sa/" class="btn btn-primary btn-lg">Objednať termín servisu</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="logo" style="margin-bottom: 1rem;">
+            <img class="logo-img" src="https://c4r.sk/wp-content/uploads/2021/04/LogoWWW.png" alt="C4R Autoservis logo" style="height: 36px;">
+          </a>
+          <p class="footer-text">C4R AUTOSERVIS – AUTOSERVIS I PNEUSERVIS. Profesionálny servis vozidiel do 3,5 t, diagnostika, pneuservis a klimatizácie v Košiciach-Šaca.</p>
+        </div>
+        <div>
+          <h4 style="font-weight: 700; margin-bottom: 1rem;">Rýchle odkazy</h4>
+          <nav style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; color: var(--fg-muted);">
+            <a href="/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">O NÁS</a>
+            <a href="/ponukame/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">PONÚKAME</a>
+            <a href="/objednaj-sa/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">OBJEDNAJ SA</a>
+            <a href="/diagblog/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">DiagBLOG</a>
+            <a href="/cennik/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">CENNÍK</a>
+            <a href="/kontakt/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">KONTAKT</a>
+          </nav>
+        </div>
+        <div>
+          <h4 style="font-weight: 700; margin-bottom: 1rem;">Kontakt</h4>
+          <nav style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; color: var(--fg-muted);">
+            <div style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em; color: var(--fg-primary); font-weight: 600;">Nemessanyiho 8A, 04015 Košice-Šaca</div>
+            <a href="tel:+421900000000" style="transition: color var(--transition-fast);">+421 900 000 000</a>
+            <a href="mailto:marcelko010802@gmail.com" style="transition: color var(--transition-fast);">marcelko010802@gmail.com</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 C4R Autoservis. Všetky práva vyhradené.</span>
+        <span>Nemessanyiho 8A, 04015 Košice-Šaca</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+(function() {
+  'use strict';
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('nav-menu');
+  if (toggle && menu) {
+    toggle.addEventListener('click', () => menu.classList.toggle('open'));
+    menu.querySelectorAll('a').forEach(l => l.addEventListener('click', () => menu.classList.remove('open')));
+  }
+})();
+</script>
+</body>
+</html>
