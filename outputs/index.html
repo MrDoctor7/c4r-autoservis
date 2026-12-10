@@ -888,9 +888,12 @@ function renderTimeSlots(date) {
     const slotDate = new Date(date);
     slotDate.setHours(parseInt(h), parseInt(m), 0, 0);
 
+    const now = new Date();
+    const isPast = slotDate < now;
     const isBooked = state.bookings.some(b => b.status !== 'cancelled' && Math.abs(b.start - slotDate) < 1800000);
+    const isUnavailable = isPast || isBooked;
 
-    return `<button type="button" class="time-slot ${isBooked ? 'booked' : ''}" data-time="${slotDate.toISOString()}" ${isBooked ? 'disabled' : ''}>${time}</button>`;
+    return `<button type="button" class="time-slot ${isUnavailable ? 'booked' : ''}" data-time="${slotDate.toISOString()}" ${isUnavailable ? 'disabled' : ''}>${time}</button>`;
   }).join('');
 
   grid.querySelectorAll('.time-slot:not(.booked)').forEach(btn => {
