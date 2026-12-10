@@ -20,31 +20,36 @@ app.use((req, res, next) => {
 // Statické súbory z outputs/
 app.use(express.static(path.join(__dirname, 'outputs')));
 
-// Resend API odosielateľ (verifikovaná adresa na voľnom tarife: onboarding@resend.com)
-const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const RESEND_FROM = process.env.RESEND_FROM || 'onboarding@resend.com';
-const SHOP_EMAIL = process.env.SHOP_EMAIL || process.env.SMTP_USER || 'marcelko010802@gmail.com';
+// Brevo (Sendinblue) API odosielateľ – odosiela z overeného emailu marcelko010802@gmail.com
+const BREVO_API_KEY = process.env.BREVO_API_KEY;
+const BREVO_FROM_EMAIL = process.env.BREVO_FROM_EMAIL || 'marcelko010802@gmail.com';
+const BREVO_FROM_NAME = process.env.BREVO_FROM_NAME || 'C4R Autoservis';
+const SHOP_EMAIL = process.env.SHOP_EMAIL || 'marcelko010802@gmail.com';
 
-async function sendResendEmail({ to, subject, text }) {
-  if (!RESEND_API_KEY) {
-    throw new Error('RESEND_API_KEY nie je nastavený v premenných prostredia');
+async function sendBrevoEmail({ to, subject, text }) {
+  if (!BREVO_API_KEY) {
+    throw new Error('BREVO_API_KEY nie je nastavený v premenných prostredia');
   }
-  const response = await fetch('https://api.resend.com/emails', {
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${RESEND_API_KEY}`,
-      'Content-Type': 'application/json'
+      'api-key': BREVO_API_KEY,
+      'Content-Type': 'application/json',
+      'accept': 'application/json'
     },
     body: JSON.stringify({
-      from: `C4R Autoservis <${RESEND_FROM}>`,
-      to,
+      sender: {
+        name: BREVO_FROM_NAME,
+        email: BREVO_FROM_EMAIL
+      },
+      to: [{ email: to }],
       subject,
-      text
+      textContent: text
     })
   });
   if (!response.ok) {
     const errorBody = await response.text();
-    throw new Error(`Resend API chyba ${response.status}: ${errorBody}`);
+    throw new Error(`Brevo API chyba ${response.status}: ${errorBody}`);
   }
   return response.json();
 }
@@ -100,14 +105,14 @@ Kontaktujte zákazníka a dohodnite termín.
 
   try {
     // E-mail zákazníkovi – potvrdenie prijatia
-    await sendResendEmail({
+    await sendBrevoEmail({
       to: email,
       subject: 'Potvrdenie prijatia rezervačnej požiadavky – C4R Autoservis',
       text: customerEmail
     });
 
     // E-mail autoservisu – notifikácia o novej požiadavke
-    await sendResendEmail({
+    await sendBrevoEmail({
       to: SHOP_EMAIL,
       subject: `🔔 Nová rezervačná požiadavka – ${name} (${service})`,
       text: shopEmailText
