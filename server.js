@@ -31,7 +31,7 @@ app.use(express.static(path.join(__dirname, 'outputs')));
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com',
   port: parseInt(process.env.SMTP_PORT) || 587,
-  secure: false,
+  secure: true,
   auth: {
     user: process.env.SMTP_USER || 'placeholder@example.com',
     pass: process.env.SMTP_PASS || 'placeholder-password'
