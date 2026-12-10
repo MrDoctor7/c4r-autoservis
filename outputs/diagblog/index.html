@@ -136,6 +136,11 @@ section { padding: 5rem 0; }
 .footer { background: var(--bg-surface); border-top: 1px solid var(--border); padding: 4rem 0 2rem; margin-top: 4rem; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
 @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; gap: 2rem; } }
+@media (max-width: 480px) {
+  section { padding: 3rem 0; }
+  .footer { padding: 3rem 0 1.5rem; }
+  .footer-grid { gap: 1.5rem; }
+}
 .footer-bottom { border-top: 1px solid var(--border); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--fg-subtle); flex-wrap: wrap; gap: 1rem; }
 .footer-text { color: var(--fg-muted); max-width: 380px; line-height: 1.6; }
 .footer-links { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }
