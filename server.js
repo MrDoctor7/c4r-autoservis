@@ -1,7 +1,6 @@
 const express = require('express');
 const path = require('path');
 require('dotenv').config();
-const nodemailer = require('nodemailer');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -21,24 +20,34 @@ app.use((req, res, next) => {
 // Statické súbory z outputs/
 app.use(express.static(path.join(__dirname, 'outputs')));
 
-// Nodemailer transporter
-const isSecure = process.env.SMTP_SECURE === 'true';
-const smtpPort = parseInt(process.env.SMTP_PORT) || (isSecure ? 465 : 587);
+// Resend API odosielateľ (verifikovaná adresa na voľnom tarife: onboarding@resend.com)
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const RESEND_FROM = process.env.RESEND_FROM || 'onboarding@resend.com';
+const SHOP_EMAIL = process.env.SHOP_EMAIL || process.env.SMTP_USER || 'marcelko010802@gmail.com';
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.gmail.com',
-  port: smtpPort,
-  secure: isSecure,
-  auth: {
-    user: process.env.SMTP_USER || 'placeholder@example.com',
-    pass: process.env.SMTP_PASS || 'placeholder-password'
+async function sendResendEmail({ to, subject, text }) {
+  if (!RESEND_API_KEY) {
+    throw new Error('RESEND_API_KEY nie je nastavený v premenných prostredia');
   }
-});
-
-let smtpReady = false;
-transporter.verify()
-  .then(() => { console.log('✅ SMTP pripojenie OK'); smtpReady = true; })
-  .catch(err => console.warn('⚠️ SMTP overenie zlyhalo:', err.message));
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${RESEND_API_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      from: `C4R Autoservis <${RESEND_FROM}>`,
+      to,
+      subject,
+      text
+    })
+  });
+  if (!response.ok) {
+    const errorBody = await response.text();
+    throw new Error(`Resend API chyba ${response.status}: ${errorBody}`);
+  }
+  return response.json();
+}
 
 // API: Odoslanie rezervačnej požiadavky
 app.post('/api/reservation', async (req, res) => {
@@ -56,30 +65,70 @@ app.post('/api/reservation', async (req, res) => {
   console.log(`Detaily: ${details || 'nevyplnené'}`);
   console.log('-----------------------------------');
 
+  const customerEmail = `
+Dobrý deň, ${name},
+
+ďakujeme za vašu rezervačnú požiadavku.
+
+Súhrn:
+Meno: ${name}
+Email: ${email}
+Telefón: ${phone}
+Služba: ${service}
+Detaily: ${details || 'nevyplnené'}
+
+Naš tím Vás bude v najbližšom čase kontaktovať e-mailom alebo telefonicky s návrhom termínu a cenovou ponukou.
+
+S úctou,
+C4R Autoservis, Košice-Šaca
+`;
+
+  const shopEmailText = `
+Nová rezervačná požiadavka cez web:
+---------------------------
+Meno: ${name}
+Email: ${email}
+Telefón: ${phone}
+Služba: ${service}
+Detaily: ${details || 'nevyplnené'}
+GDPR potvrdené: Áno
+
+Kontaktujte zákazníka a dohodnite termín.
+`;
+
+  let emailError = null;
+
   try {
     // E-mail zákazníkovi – potvrdenie prijatia
-    await transporter.sendMail({
-      from: `"C4R Autoservis" <${process.env.SMTP_USER}>`,
+    await sendResendEmail({
       to: email,
       subject: 'Potvrdenie prijatia rezervačnej požiadavky – C4R Autoservis',
-      text: `Dobrý deň, ${name},\n\nďakujeme za vašu rezervačnú požiadavku.\n\nSúhrn:\nMeno: ${name}\nEmail: ${email}\nTelefón: ${phone}\nSlužba: ${service}\nDetaily: ${details || 'nevyplnené'}\n\nNaš tím Vás bude v najbližšom čase kontaktovať e-mailom alebo telefonicky s návrhom termínu a cenovou ponukou.\n\nS úctou,\nC4R Autoservis, Košice-Šaca`
+      text: customerEmail
     });
 
     // E-mail autoservisu – notifikácia o novej požiadavke
-    const shopEmail = process.env.SHOP_EMAIL || process.env.SMTP_USER;
-    await transporter.sendMail({
-      from: `"C4R Autoservis – Systém" <${process.env.SMTP_USER}>`,
-      to: shopEmail,
+    await sendResendEmail({
+      to: SHOP_EMAIL,
       subject: `🔔 Nová rezervačná požiadavka – ${name} (${service})`,
-      text: `Nová rezervačná požiadavka cez web:\n---------------------------\nMeno: ${name}\nEmail: ${email}\nTelefón: ${phone}\nSlužba: ${service}\nDetaily: ${details || 'nevyplnené'}\nGDPR potvrdené: Áno\n\nKontaktujte zákazníka a dohodnite termín.`
+      text: shopEmailText
     });
 
     console.log('✅ E-maily pre požiadavku odoslané');
-    res.json({ success: true, message: 'Požiadavka bola odoslaná. Budeme Vás kontaktovať.' });
   } catch (err) {
-    console.error('❌ Chyba pri odosielaní e-mailov:', err);
-    res.status(500).json({ error: 'Požiadavka bola prijatá, ale e-mail sa nepodarilo odoslať.' });
+    console.error('❌ Chyba pri odosielaní e-mailov:', err.message);
+    emailError = err.message;
   }
+
+  if (emailError) {
+    // Požiadavka bola prijatá, ale e-mail neodoslaný – vrátime úspech s upozornením
+    return res.json({
+      success: true,
+      message: 'Požiadavka bola prijatá, ale e-mailové oznámenie sa nepodarilo odoslať. Skontrolujte nastavenie RESEND_API_KEY.',
+      emailError
+    });
+  }
+
+  res.json({ success: true, message: 'Požiadavka bola odoslaná. Budeme Vás kontaktovať.' });
 });
 
 // Health check
