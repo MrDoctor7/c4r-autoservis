@@ -3,54 +3,358 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GDPR / OOÚ – C4R AUTOSERVIS</title>
+<title>GDPR/OOÚ – C4R AUTOSERVIS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root { --bg-base: #09090B; --fg-primary: #FAFAFA; --fg-muted: #A1A1AA; --accent: #FF5500; --max-w: 800px; }
-body { font-family: 'Geist', sans-serif; background: var(--bg-base); color: var(--fg-primary); line-height: 1.7; padding: 2rem 1rem; }
-.container { max-width: var(--max-w); margin: 0 auto; }
-h1, h2, h3 { color: var(--accent); margin-top: 2rem; }
-h1 { font-size: 2rem; }
-h2 { font-size: 1.5rem; }
-p, li { margin-bottom: 1rem; color: var(--fg-muted); }
-.back-link { display: inline-block; margin-top: 2rem; color: var(--accent); text-decoration: underline; }
+/* ============================================================
+   DESIGN TOKENS – C4R 2.0 (Industrial Minimalist)
+   ============================================================ */
+:root {
+  --bg-base: #09090B;
+  --bg-surface: #121216;
+  --bg-elevated: #1A1A20;
+  --bg-hover: #22222B;
+  --fg-primary: #FAFAFA;
+  --fg-muted: #A1A1AA;
+  --fg-subtle: #71717A;
+  --fg-inverse: #09090B;
+  --border: #27272A;
+  --border-strong: #3F3F46;
+  --accent: #FF5500;
+  --accent-hover: #E04B00;
+  --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+  --transition: 200ms cubic-bezier(.2,.8,.2,1);
+  --transition-fast: 120ms ease-out;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --header-h: 72px;
+  --max-w: 1280px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-base);
+  color: var(--fg-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; font-size: inherit; cursor: pointer; border: none; background: none; }
+img { max-width: 100%; height: auto; display: block; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 1.5rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.75rem 1.5rem; font-weight: 600; border-radius: var(--radius-md);
+  transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast); white-space: nowrap;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--accent); color: var(--fg-inverse); }
+.btn-primary:hover { background: var(--accent-hover); box-shadow: 0 0 20px rgba(255,85,0,0.4); }
+
+.header {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+  background: rgba(9, 9, 11, 0.9); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); z-index: 100;
+  display: flex; align-items: center;
+}
+.header-inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.logo-img { height: 44px; width: auto; object-fit: contain; display: block; }
+
+.nav-menu { display: flex; align-items: center; gap: 2rem; }
+.nav-link { font-size: 0.95rem; font-weight: 500; color: var(--fg-muted); transition: color var(--transition); text-transform: uppercase; letter-spacing: 0.03em; }
+.nav-link:hover, .nav-link.active { color: var(--fg-primary); }
+.header-actions { display: flex; align-items: center; gap: 1rem; }
+
+.menu-toggle { display: none; flex-direction: column; gap: 6px; width: 30px; height: 24px; cursor: pointer; z-index: 101; }
+.menu-toggle span { display: block; width: 100%; height: 2px; background: var(--fg-primary); transition: var(--transition); }
+@media (max-width: 768px) {
+  .nav-menu { position: fixed; inset: 0; background: var(--bg-base); flex-direction: column; justify-content: center; padding: 2rem; transform: translateX(100%); transition: transform var(--transition); z-index: 100; }
+  .nav-menu.open { transform: translateX(0); }
+  .menu-toggle { display: flex; }
+}
+
+section { padding: 5rem 0; }
+
+.section-header { text-align: center; max-width: 600px; margin: 0 auto 4rem; }
+.section-subtitle { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.75rem; }
+.section-title { font-size: clamp(2rem, 3vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; }
+
+.gdpr-content { max-width: 900px; margin: 0 auto; line-height: 1.7; }
+.gdpr-content h1 { font-size: 2rem; font-weight: 800; margin-bottom: 2rem; text-align: center; color: var(--fg-primary); }
+.gdpr-content h2 { font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-top: 2.5rem; margin-bottom: 1rem; }
+.gdpr-content h3 { font-size: 1.25rem; font-weight: 600; color: var(--fg-primary); margin-top: 2rem; margin-bottom: 0.75rem; }
+.gdpr-content p { color: var(--fg-muted); margin-bottom: 1rem; text-align: justify; }
+.gdpr-content ul, .gdpr-content ol { color: var(--fg-muted); margin-bottom: 1rem; padding-left: 1.5rem; }
+.gdpr-content ul li, .gdpr-content ol li { margin-bottom: 0.5rem; }
+.gdpr-content strong { color: var(--fg-primary); }
+.gdpr-content a { color: var(--accent); text-decoration: underline; }
+.gdpr-content a:hover { color: var(--accent-hover); }
+.gdpr-content blockquote { border-left: 4px solid var(--accent); padding-left: 1rem; margin: 1rem 0; color: var(--fg-muted); font-style: italic; }
+.gdpr-content table { width: 100%; border-collapse: collapse; margin: 1rem 0; color: var(--fg-muted); }
+.gdpr-content table th, .gdpr-content table td { border: 1px solid var(--border); padding: 0.5rem; text-align: left; }
+.gdpr-content table th { color: var(--fg-primary); background: var(--bg-surface); }
+
+.back-link { display: inline-block; margin-top: 3rem; color: var(--accent); text-decoration: underline; font-weight: 600; }
+.back-link:hover { color: var(--accent-hover); }
+
+.footer { background: var(--bg-surface); border-top: 1px solid var(--border); padding: 4rem 0 2rem; margin-top: 4rem; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; gap: 2rem; } }
+.footer-bottom { border-top: 1px solid var(--border); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--fg-subtle); flex-wrap: wrap; gap: 1rem; }
+.footer-text { color: var(--fg-muted); max-width: 380px; line-height: 1.6; }
+.footer-links { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }
+.footer-links a { font-size: 0.9rem; color: var(--fg-muted); transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em; }
+.footer-links a:hover { color: var(--accent); }
+.footer-bottom span { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
 </style>
 </head>
 <body>
-<div class="container">
-    <h1>GDPR / OOÚ – C4R AUTOSERVIS</h1>
 
-    <h2>PREHLÁSENIE PREVÁDZKOVATEĽA O SPRACÚVANÍ OSOBNÝCH ÚDAJOV</h2>
+<div id="public-site">
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="/" class="logo">
+        <img class="logo-img" src="https://c4r.sk/wp-content/uploads/2021/04/LogoWWW.png" alt="C4R Autoservis logo">
+      </a>
+      <nav class="nav-menu" id="nav-menu">
+        <a href="/" class="nav-link">O NÁS</a>
+        <a href="/ponukame/" class="nav-link">PONÚKAME</a>
+        <a href="/objednaj-sa/" class="nav-link">OBJEDNAJ SA</a>
+        <a href="/diagblog/" class="nav-link">DiagBLOG</a>
+        <a href="/cennik/" class="nav-link">CENNÍK</a>
+        <a href="/kontakt/" class="nav-link">KONTAKT</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/objednaj-sa/" class="btn btn-primary">OBJEDNAŤ TERMÍN</a>
+        <div class="menu-toggle" id="menu-toggle" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  </header>
 
-    <h3>1. Prevádzkovateľ</h3>
-    <p>C4R s.r.o., Nemessányiho 8A, 04015 Košice – mestská časť Šaca</p>
+  <!-- GDPR Content -->
+  <section id="gdpr" style="padding-top: calc(var(--header-h) + 2rem);">
+    <div class="container">
+      <div class="gdpr-content">
+        <h1>GDPR/OOÚ</h1>
 
-    <h3>2. Zoznam sprostredkovateľov a príjemcov</h3>
-    <p>Webglobe – Yegon, s.r.o., Stará Prievozská 2, 821 09 Bratislava – dodávateľ technológií a cloudových služieb.</p>
+        <p><strong>PREHLÁSENIE PREVÁDZKOVATEĽA O SPRACÚVAVANÍ OSOBNÝCH ÚDAJOV</strong></p>
 
-    <h3>3. Účel spracúvania osobných údajov</h3>
-    <p>Spracúvame údaje na základe oprávneného záujmu (komunikácia), nevyhnutnosti na uzatvorenie objednávky a plnenia zmluvného vzťahu (fakturácia).</p>
+        <p>Prevádzkovateľ C4R s.r.o. so sídlom Nemessányiho 2967/8A Košice – mestská časť Šaca, 040 15, IČO: 47194731 ako prevádzkovateľ webového sídla <strong>https://www.c4r.sk</strong> (ďalej len „prevádzkovateľ“), že na zaistenie ochrany práv dotknutých osôb prijal primerané technické a organizačné opatrenia, ktoré deklarujú zákonné spracúvanie osobných údajov. Prevádzkovateľ ďalej zaviedol transparentný systém zaznamenávania bezpečnostných incidentov a akýchkoľvek otázok zo strany dotknutej osoby, ako aj iných osôb.</p>
 
-    <h3>4. Zoznam spracúvaných osobných údajov</h3>
-    <p>Meno, e-mail, telefón, adresa, fakturačné údaje (IČO, DIČ, IBAN).</p>
+        <p>Jednotlivé informácie sa môže dotknutá osoba dozvedieť aj telefonicky na: <strong>+421 900 000 000</strong>, emailom: <strong>marcelko010802@gmail.com</strong>, osobne na adrese Nemessányiho 2967/8A Košice – mestská časť Šaca, 040 15, alebo na webovom sídle prevádzkovateľa: https://www.c4r.sk/ochrana_osobnych_udajov.</p>
 
-    <h3>5. Doba spracúvania a uchovávania</h3>
-    <p>Údaje uchovávame po dobu stanovenú právnymi predpismi, alebo do odvolania súhlasu dotknutej osoby.</p>
+        <p>Nižšie uvádzame informácie o spracúvaní a ochrane osobných údajov v zmysle nariadenia EP a Rady EÚ č. 2016/679 o ochrane fyzických osôb pri spracúvaní osobných údajov a o voľnom pohybe takýchto údajov, ktorým sa zrušuje smernica 95/46/ES (všeobecné nariadenie o ochrane údajov) a zákona SR č. 18/2018 Z. z. o ochrane osobných údajov a o zmene a doplnení niektorých zákonov (ďalej len: „zákon o ochrane osobných údajov“).</p>
 
-    <h3>6. Kamerové systémy</h3>
-    <p>Monitorujeme priestory interiéru a exteriéru za účelom ochrany majetku. Záznamy sa uchovávajú 3 dni.</p>
+        <h2>1. Prevádzkovateľ</h2>
+        <p>C4R s.r.o.</p>
+        <p>Nemessányiho 2967/8A Košice – mestská časť Šaca, 040 15</p>
+        <p>Vaše údaje spracúvame pre vlastné účely ako Prevádzkovateľ. To znamená, že my stanovujeme účely, pre ktoré Vaše osobné údaje zhromažďujeme, určujeme prostriedky spracúvania a zodpovedáme za ich riadne vykonanie.</p>
 
-    <h3>7. Práva dotknutej osoby</h3>
-    <p>Máte právo na prístup, opravu, výmaz, obmedzenie spracúvania, prenosnosť, namietanie a podanie sťažnosti na Úrad na ochranu osobných údajov.</p>
+        <h2>2. Zoznam našich sprostredkovateľov a príjemcov, ktorí spracúvajú Vaše osobné údaje</h2>
+        <p>Pri navštívení nášho webového sídla https://www.c4r.sk/ a pri využití možnosti vyplnenia kontaktného formulára Vaše údaje spracúva aj ďalší subjekt, ktorý sa nachádza v postavení sprostredkovateľa alebo príjemcu:</p>
+        <table>
+          <thead>
+            <tr><th>Subjekt</th><th>Typ služby</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Webglobe – Yegon, s.r.o.<br>Stará Prievozská 2<br>821 09 Bratislava <strong>ČO:</strong> 36306444</td>
+              <td>dodávateľ technológií a cloudových služieb</td>
+            </tr>
+          </tbody>
+        </table>
 
-    <h3>8. Kontakt</h3>
-    <p>E-mail: <a href="mailto:marcelko010802@gmail.com" style="color:var(--accent)">marcelko010802@gmail.com</a><br>
-    Tel: <a href="tel:+421900000000" style="color:var(--accent)">+421 900 000 000</a><br>
-    Adresa: Nemessányiho 8A, 04015 Košice-Šaca</p>
+        <h2>3. Účel spracúvania osobných údajov</h2>
+        <p>V mene spoločnosti C4R s.r.o. ako prevádzkovateľ, získavame od Vás iba tie údaje, ktoré skutočne potrebujeme na poskytnutie plnohodnotnej služby objednania sa prípadne tvorby cenovej kalkulácie na autoservisné, pneuservisné služby, servis klimatizácie a spätný kontakt s klientom – pri poskytovaní klientskej a produktovej podpory, alebo pri vybavovaní prípadne vzniknutých reklamácií. Účely spracúvania osobných údajov pri jednotlivých procesných krokoch sú:</p>
+        <ul>
+          <li>Pri komunikácii s klientmi telefonicky, osobne, formou elektronickej/papierovej pošty alebo prostredníctvom online kontaktného formulára, spracúvame údaje v zmysle čl. 6 ods. 1 písm. f) Nariadenia GDPR – oprávneného záujmu za účelom reakcie na Vami podaný dopyt/podnet alebo otázku ohľadne poskytovaných služieb a dodávaných produktov, kedy je nevyhnutné verifikovať relevantnosť požiadavky, alebo realizovať prípadný následný kontakt Vás ako dotknutej osoby</li>
+          <li>V prípade prejavenia záujmu o naše služby, pri vytváraní objednávky služieb telefonicky, osobne, formou elektronickej/papierovej pošty spracúvame údaje v zmysle čl. 6 ods. 1 písm. b) Nariadenia GDPR – kde spracúvanie údajov je nevyhnutné na vykonávanie potrebných opatrení podľa Vašich požiadaviek ako objednávateľa pred uzatvorením a potvrdením objednávky, čiže počas procesu predzmluvného vzťahu – napr. identifikácia klienta počas vytvárania, definovania alebo úpravy objednávky, určenie alebo zmena adresy a času dodania, prípadne doplnenia iných potrebných údajov na uzatvorenie objednávky</li>
+          <li>Po potvrdení objednávky, čiže po vzniknutí zmluvného vzťahu medzi prevádzkovateľom C4R s.r.o. a Vami ako dotknutou osobou objednávateľom, pri potrebnej kooperatívnej komunikácií s klientom, pri informovaní o zmenách stavu objednávky, pri finálnom osobnom doručovaní, alebo pri príprave a vystavovaní daňového dokladu (faktúry) spracúvame údaje v zmysle čl. 6 ods. 1 písm. b) Nariadenia GDPR – kde spracúvanie údajov je nevyhnutné pre naplnenie zmluvného vzťahu, ktorej zmluvnou stranou ste Vy ako dotknutá osoba klient</li>
+        </ul>
 
-    <a href="/objednaj-sa/" class="back-link">← Naspäť na formulár</a>
-</div>
+        <h2>4. Zoznam spracúvaných osobných údajov</h2>
+        <p><strong>Údaje potrebné pre odoslanie správy prostredníctvom online kontaktného formulára</strong></p>
+        <ul>
+          <li>Meno</li>
+          <li>Adresa elektronickej pošty</li>
+          <li>Telefónne číslo</li>
+          <li>Mesto</li>
+        </ul>
+        <p><strong>Údaje potrebné pre realizáciu objednávky</strong></p>
+        <ul>
+          <li>Meno a priezvisko</li>
+          <li>Adresa elektronickej pošty</li>
+          <li>Adresa trvalého bydliska, prípadne iná korešpondenčná adresa pre doručenie zásielky</li>
+          <li>Telefónne číslo</li>
+        </ul>
+        <p><strong>Fakturačné údaje</strong></p>
+        <ul>
+          <li>Meno a priezvisko</li>
+          <li>Adresa trvalého bydliska, prípadne iná korešpondenčná adresa pre potreby fakturácie</li>
+          <li>číslo účtu / IBAN</li>
+        </ul>
+        <p><strong>Kontaktné údaje v prípade doručovania zásielky</strong></p>
+        <ul>
+          <li>Meno a priezvisko</li>
+          <li>Adresa trvalého bydliska alebo iná korešpondenčná adresa pre doručenie zásielky</li>
+          <li>Telefónne číslo – pre potreby potvrdenia dátumu, času a miesta doručenia, alebo v prípadne vykonania zmeny v objednávke</li>
+          <li>Adresa elektronickej pošty – pre potreby zaslania elektronického potvrdenia objednávky a zmeny stavu objednávky, zároveň ako núdzový komunikačný prostriedok ak zákazník nie je dostupný na uvedenom telefónnom čísle.</li>
+        </ul>
+
+        <h2>5. Doba spracúvania a uchovávania Vašich osobných údajov</h2>
+        <p>Vaše osobné údaje, ktoré sme spracovali, alebo spracúvame v zmysle čl. 6 ods. 1 písm. b) Nariadenia GDPR – v rámci plnenia záväzkov prevádzkovateľa C4R s.r.o. voči objednávateľom a klientom, ďalej spracúvame za účelom splnenia si našich zákonných povinností na úseku daní a účtovníctva, ktoré nám vyplývajú zo všeobecne záväzných právnych predpisov (napr. uchovávanie jednotlivých účtovných záznamov Vašich potvrdených objednávok a fakturácie pre účely doručenia vybraného tovaru na Vašu kontaktnú adresu v zmysle zákona č. 431/2002 Z. z. o účtovníctve v znení neskorších predpisov, pre prípady preukázania splnenia si daňových povinností v zmysle daňových právnych predpisov zákon č. 595/2003 Z. z. o dani z príjmov, zákon č. 563/2009 Z. z. o správe daní a pod.), musíme uchovávať po dobu stanovenú príslušnými právnymi predpismi. V každom prípade sa ale riadime zásadou minimalizácie uchovávania osobných údajov v zmysle čl. 5 ods. 1 písm. e) Nariadenia GDPR a preto budú Vaše osobné údaje, ktoré nepodliehajú archivácii podľa osobitných právnych predpisov, vymazané alebo anonymizované.</p>
+        <p>Osobné údaje spracúvané v zmysle čl. 6 ods. 1 písm. f) Nariadenia GDPR – na základe oprávneného záujmu, ktoré boli získané pri reakcii na Vami podaný dopyt/podnet alebo otázku ohľadne poskytovaných služieb a dodávaných produktov, kedy bolo nevyhnutné verifikovať relevantnosť požiadavky, alebo realizovať prípadný následný kontakt klienta/dotknutej osoby, po vybavení neboli následne postúpené do predzmluvného alebo zmluvného vzťahu sú bezodkladne vymazané.</p>
+        <p>Ako Prevádzkovateľ zabezpečíme výmaz osobných údajov bez zbytočného odkladu po tom, ako: boli ukončené všetky zmluvné vzťahy medzi Vami a nami ako prevádzkovateľom; a/alebo – zanikli všetky Vaše záväzky voči prevádzkovateľovi; a/alebo – boli vybavené všetky Vaše reklamácie a žiadosti; a/alebo – boli vysporiadané všetky ďalšie práva a povinnosti medzi Vami a nami ako prevádzkovateľom; a/alebo – boli naplnené všetky účely spracúvania stanovené právnymi predpismi alebo účely spracúvania, na ktoré ste nám dali súhlas, ak spracúvanie prebiehalo na základe súhlasu dotknutej osoby; a/alebo – uplynula lehota, na ktorý bol súhlas udelený alebo dotknutá osoba svoj súhlas odvolala; a/alebo – bolo vyhovené žiadosti dotknutej osoby o výmaz osobných údajov a bol naplnený niektorý z dôvodov odôvodňujúcich vyhovenie tejto žiadosti; a/alebo – nastala rozhodná právna skutočnosť pre skončenie účelu spracúvania a zároveň uplynula aj ochranná retenčná lehota vymedzená s ohľadom na princíp minimalizácie doby uchovávania osobných údajov; – a súčasne netrvá oprávnený záujem prevádzkovateľa, zanikli všetky povinnosti stanovené všeobecne záväznými právnymi predpismi, ktoré si vyžadujú uchovávanie osobných údajov dotknutej osoby (najmä na účely archivácie, výkonu daňovej kontroly a pod.), alebo ktoré by bez ich uchovania nebolo možné splniť.</p>
+        <p>Akékoľvek náhodne získané osobné údaje v žiadnom prípade ďalej systematicky nespracúvame na žiadny nami vymedzený účel. Ak je to možné, informujeme dotknutú osobu, ktorej náhodne získané osobné údaje patria o ich náhodnom získaní a podľa povahy prípadu jej poskytneme potrebnú súčinnosť vedúcu k obnoveniu kontroly nad jej osobnými údajmi. Ihneď po týchto nevyhnutných úkonoch smerujúcich k vyriešeniu situácie, všetky náhodne získané osobné údaje bezodkladne bezpečným spôsobom zlikvidujeme.</p>
+        <p>V prípade záujmu o ďalšie informácie o konkrétnej dobe uchovávania Vašich osobných údajov nás prosím kontaktujte prostredníctvom kontaktných údajov uvedených na našom webovom sídle.</p>
+
+        <h2>6. Kamerové systémy na našej prevádzke</h2>
+        <p>Naše priestory prevádzky v interiéri a v exteriéri sú monitorované kamerovým bezpečnostným systémom s možnosťou vyhotovovania záznamom. Bezpečnostný systém na prevádzke je zavedený v zmysle čl. 6 ods. 1 písm. f) Nariadenia GDPR – oprávneného záujmu za účelom ochrany majetku pred krádežou alebo poškodením, ako aj z dôvodu objasňovania možnej nezákonnej činnosti. Prevádzkovateľom kamerového systému sme my, spoločnosť C4R s.r.o., Nemessányiho 2967/8A Košice – mestská časť Šaca, 040 15, IČO: 47194731</p>
+        <p>Doba uchovávania kamerového záznamu je 3 dni.</p>
+
+        <h2>7. Zverejnenie údajov</h2>
+        <p>Naša spoločnosť získané údaje v žiadnom prípade nezverejňuje.</p>
+
+        <h2>8. Cezhraničný prenos osobných údajov</h2>
+        <p>Cezhraničný prenos osobných údajov sa neuskutočňuje.</p>
+
+        <h2>9. Práva a povinnosti dotknutej osoby</h2>
+        <ul>
+          <li>Zákazník je povinný uviesť iba úplné a pravdivé údaje.</li>
+          <li>Zákazník sa zaväzuje, že v prípade zmeny svoje údaje zaktualizuje a to najneskôr pred zrealizovaním prvej objednávky nasledujúcej po vzniku zmeny.</li>
+          <li>Zákazník sa zaväzuje, že ak poskytne osobné údaje tretej osoby (meno, priezvisko, telefónne číslo), robí tak iba s jej súhlasom a dotknutá osoba je oboznámená s postupmi, právami a povinnosťami, ktoré sú uvedené na tejto stránke.</li>
+          <li>Ako náš klient a dotknutá osoba máte v stanovenom rozsahu právo rozhodovať o nakladaní s Vašimi osobnými údajmi. Uplatniť nižšie uvedené práva si môžete:
+            <ul>
+              <li>Osobne na kontaktom mieste prevádzkovateľa Nemessányiho 2967/8A Košice – mestská časť Šaca, 040 15</li>
+              <li>Prostredníctvom našej zákazníckej linky: <strong>+421 900 000 000</strong>;</li>
+              <li>Prostredníctvom elektronickej pošty: <strong>marcelko010802@gmail.com</strong>;</li>
+              <li>Písomne na adrese Prevádzkovateľa: C4R s.r.o., Nemessányiho 2967/8A Košice – mestská časť Šaca, 040 15</li>
+            </ul>
+          </li>
+        </ul>
+
+        <p><strong>Budeme sa Vám snažiť odpovedať čo najskôr, vždy Vám však odpovieme najneskôr do 30 dní od doručenia Vašej žiadosti.</strong> Platné právne predpisy a Nariadenie GDPR, resp. Zákon Vám zabezpečujú najmä:</p>
+
+        <p><strong>Právo na prístup</strong> – Máte právo od nás požadovať potvrdenie o tom, či sa spracúvajú Vaše osobné údaje, a pokiaľ tomu tak je, získať kópiu týchto údajov a dodatočné informácie vyplývajúce z čl. 15 Nariadenia, resp. § 21 Zákona. V prípade, že o Vás získavame veľké množstvo údajov, môžeme od Vás požadovať, aby ste špecifikovali svoju požiadavku na okruh konkrétnych údajov, ktoré o Vás spracúvame.</p>
+
+        <p><strong>Právo na opravu</strong> – K tomu, aby sme o Vás neustále spracúvali len aktuálne osobné údaje potrebujeme, aby ste nám ich zmenu oznámili čo najskôr ako nastane. V prípade, že o Vás spracúvame nesprávne údaje, máte právo požadovať ich opravu.</p>
+
+        <p><strong>Právo na výmaz</strong> – Ak budú naplnené podmienky článku 14 Nariadenia, resp. § 23 Zákona, môžete požadovať výmaz Vašich osobných údajov. O výraz preto môžete žiadať napríklad ak ste odvolali Váš súhlas so spracúvaním osobných údajov a neexistuje iný právny základ spracúvania, alebo v prípade, že Vaše osobné údaje spracúvame nezákonne, alebo sa pominul účel, na ktorý sme Vaše osobné údaje spracúvali a nespracúvame ich za iným kompatibilným účelom. Vaše údaje však nevymažeme ak sú potrebné na preukazovanie, uplatňovanie alebo obhajovanie právnych nárokov.</p>
+
+        <p><strong>Právo na obmedzenie spracúvania</strong> – Ak budú naplnené podmienky článku 18 Nariadenia, resp. § 24 Zákona, môžete od nás požadovať, aby sme obmedzili spracúvanie Vašich osobných údajov. O obmedzenie preto môžete žiadať napríklad počas toho, ako namietate správnosť spracúvaných údajov alebo v prípade, že je spracúvanie nezákonné a Vy si neželáte, aby sme údaje vymazali, ale potrebujete, aby ich spracúvanie bolo obmedzené počas toho ako si uplatníte Vaše práva. Vaše údaje naďalej spracúvame ak existujú dôvody na preukazovanie, uplatňovanie alebo obhajovanie právnych nárokov.</p>
+
+        <p><strong>Právo na prenosnosť</strong> – Ak je spracúvanie založené na Vašom súhlashe alebo vykonávané za účelom plnenia zmluvy uzatvorenej s Vami a zároveň vykonávané automatizovanými prostriedkami, máte právo od nás obdržať Vaše osobné údaje, ktoré sme od Vás získali v bežne používanom strojovo čitateľnom formáte. Ak o to budete mať záujem a bude to technicky možné, Vaše osobné údaje prenesieme priamo k inému prevádzkovateľovi. Toto právo nebude možné uplatniť na spracúvanie vykonávané z dôvodu plnenia úlohy realizovanej vo verejnom záujme alebo pri výkone verejnej moci.</p>
+
+        <p><strong>Právo namietať voči spracúvaniu</strong> – Ak spracúvame Vaše osobné údaje z dôvodu plnenia úlohy realizovanej vo verejnom záujme alebo pri výkone verejnej moci nám zverenej, alebo pokiaľ je spracúvanie vykonávané na základe našich oprávnených záujmov či oprávnených záujmov tretej strany, máte právo namietať voči takúto spracúvaniu. Na základe Vašej námietky spracúvanie osobných údajov obmedzíme a pokiaľ nepreukážeme závažné oprávnené dôvody spracúvania, ktoré prevážia nad Vašimi zájmi, právami a slobodami alebo dôvody na preukazovanie, uplatňovanie alebo obhajovanie právnych nárokov, osobné údaje naďalej spracúvať nebudeme a Vaše osobné údaje zmažeme. Máte právo kedykoľvek namietať proti spracúvaniu osobných údajov na účely priameho marketingu, vrátane profilovania v rozsahu, v akom súvisí s takýmto priamym marketingom. Po vznesení námietky Vaše osobné údaje už na tento účel spracúvať nebudeme.</p>
+
+        <p><strong>Právo podať sťažnosť</strong> – Ak sa domnievate, že spracúvanie Vašich osobných údajov je v rozpore s Nariadením, resp. Zákonom, máte právo podať sťažnosť na jeden z príslušných dozorných orgánov, najmä v členskom štáte Vášho obvyklého pobytu, miesta výkonu práce alebo v miesta údajného porušenia. Pre územie Slovenskej republiky je dozorným orgánom Úrad pre ochranu osobných údajov, so sídlom: Hraničná 4826/12, 820 07 Bratislava, Slovenská republika, web: www.dataprotection.gov.sk, tel.: +421 /2/ 3231 3220.</p>
+
+        <p><strong>Právo odvolať súhlas</strong> – Ak je spracúvanie Vašich osobných údajov založené na súhlase, máte právo tento súhlas kedykoľvek odvolať. Odvolanie súhlasu nemá vplyv na už vykonané spracúvanie. Ak sa kedykoľvek neskôr rozhodnete, že máte záujem opätovne dostávať od nás obchodné a marketingové ponuky o našich produktoch a službách, svoj odvolaný súhlas (respektíve podanú námietku) môžete kedykoľvek znovu udeliť, a to ktoroukoľvek vyššie uvedenou formou kontaktu.</p>
+
+        <h2>10. Kontaktné údaje Úradu a zodpovednej osoby</h2>
+        <p>Úrad na ochranu osobných údajov Slovenskej republiky</p>
+        <p>Adresa:</p>
+        <p>Hraničná 12<br>820 07, Bratislava 27<br>Slovenská republika</p>
+        <p>IČO: 36 064 220</p>
+        <p>Podateľňa:<br>pondelok – štvrtok: 8:00 – 15:00<br>piatok: 8:00 – 14:00</p>
+        <p>Telefonické konzultácie v oblasti ochrany osobných údajov:<br>Utorok a Štvrtok od 8:00 do 12:00 +421 2 323 132 20</p>
+        <p>Sekretariát predsedu úradu +421 2 323 132 11<br>Sekretariát úradu +421 2 323 132 14<br>Fax: +421 2 323 132 34</p>
+        <p>Hovorca:<br>mobil: 0910 985 794<br>e-mail: hovorca@pdp.gov.sk</p>
+        <p>E-mail:<br>a) všeobecne: statny.dozor@pdp.gov.sk<br>b) pre poskytovanie informácií podľa zákona č. 211/2000 Z. z.: info@pdp.gov.sk<br>c) webové sídlo: webmaster@pdp.gov.sk<br>d) na podávanie žiadostí o poskytnutie informácie podľa zákona č. 211/2000 Z. z. o slobodnom prístupe k informáciám využite on-line formulár.<br>e) emailová adresa, prostredníctvom ktorej Vám bude Úrad poskytovať poradenstvo v oblasti ochrany osobných údajov. Je určená pre deti, mládež, študentov, učiteľov, rodičov, ktorí majú podozrenie, že ich osobné údaje boli zneužité: ochrana@pdp.gov.sk</p>
+        <p>Vzor návrhu na začatie konania o ochrane osobných údajov môžete nájsť na webovom sídle Úradu (https://dataprotection.gov.sk/uoou/sk/content/konanie-o-ochrane-osobnych-udajov).</p>
+
+        <h2>11. Zabezpečenie webového sídla</h2>
+        <p>Webové sídlo <strong>https://www.c4r.sk</strong> používa pri akomkoľvek pripojení užívateľa a prenose akýchkoľvek údajov šifrované pripojenie SSL, ktoré znemožňuje prístup tretích osôb k prenášaným údajom počas ich prenosu na internete a pozmeňovanie takýchto údajov tretími osobami. Databázy prevádzkovateľa obsahujúce osobné údaje sú chránené šifrovaním a neverejnými prístupovými údajmi v súlade s najmodernejšími technickými štandardmi.</p>
+
+        <h2>12. Zásady používania súborov cookies</h2>
+        <p>V súlade s §55 ods.5 Zákona NRSR č. 351/2011 Z.z. o elektronických komunikáciách v znení neskorších predpisov si vás dovoľujeme informovať o používaní cookies a upriamiť Vašu pozornosť na možnosť zmeny nastavenia svojho internetového prehliadača pre prípad, že vám aktuálne nastavenie využívania cookies nevyhovuje.</p>
+
+        <h3>Čo sú cookies?</h3>
+        <p>Súbory cookies sú malé textové súbory, ktoré môžu byť do internetového prehliadača odosielané pri návšteve webových stránok a ukladané do Vášho zariadenia (počítača alebo do iného zariadenia s prístupom na internet, ako napr. smartphone alebo tablet) presnejšie do priečonka pre súbory internetového prehliadača. Cookies obvykle obsahujú názov webovej stránky, z ktorej pochádzajú, dátum svojho vzniku a informácie pomocou ktorých si vie stránka „všimnúť“ určité vstupy, nastavenia a preferencie (napríklad prihlásenie sa, reč, veľkosť písma a iné preferencie zobrazovania) počas určitého času, takže ich nemusíte pri nasledujúcich návštevách alebo pri pohybe na stránke nanovo zadávať. Cookies môžu tiež slúžiť na zachytenie toho, ako stránku používate, a na jeho analýzu. Existujú tzv. session cookies, ktoré sa vymažú po zavretí okna prehliadača, a tzv. permanentné cookies, ktoré sa ukladajú počas dlhšieho časového obdobia na Vašom harddisku a až po uplynutí určeného času ich prehliadač vymaže.</p>
+
+        <h3>Používanie cookies</h3>
+        <p>Používaním stránok prevádzkovaných C4R s.r.o. vyjadrujete súhlas s použitím cookies v súlade s nastavením Vášho internetového prehliadača. Ak navštívite naše webové stránky, v prehliadači máte povolené prijímanie súborov cookies, nevykonáte zmenu nastavení internetového prehliadača a pokračujete v návšteve našich web stránok považujeme to za prijatie našich podmienok používania súborov cookies.</p>
+        <p>Súbory cookies, ktoré používame, nepoškodzujú váš počítač.</p>
+
+        <h3>Prečo používame cookies?</h3>
+        <p>Cookies používame s cieľom optimálne vytvárať a neustále skvalitňovať naše služby, prispôsobiť ich Vašim záujmom a potrebám, zlepšovať ich štruktúru a obsah, ako aj na vytváranie zaujímavých ponúk pre Vás. Prevádzkovateľ C4R s.r.o. nepoužíva údaje získané používaním cookies ako kontaktné údaje na kontaktovanie prostredníctvom pošty, elektronickej pošty alebo telefónu. V rozsahu, v akom jednotlivé implementované cookies spracúvajú údaje, dochádza k spracúvaniu v zmysle čl. 6 ods. 1 písm. f) Nariadenia GDPR – oprávneného záujmu za účelom zachovania čo najlepšej funkcionality a optimalizácii internetovej stránky a propagačných nástrojov, na cielený a efektívny marketing.</p>
+
+        <h3>Ako môžete nastavenia cookies zmeniť?</h3>
+        <p>Väčšina internetových prehliadačov je pôvodne nastavená na automatické akceptovanie cookies. Toto nastavenie môžete zmeniť zablokovaním cookies alebo upozornením v prípade, že sa majú cookies poslať do vášho zariadenia. Inštrukcie na zmenu cookies nájdete vo voľbe „pomoc“ každého prehliadača. Ak používate rozličné zariadenia na prístup k stránkam (napr. počítač, smartphone, tablet), odporúčame každý prehliadač na každom zariadení prispôsobiť vašim preferenciám cookies.</p>
+
+        <p><strong>Konkrétny postup pre najpoužívanejšie webové prehliadače nájdete tu:</strong></p>
+        <p><a href="https://support.google.com/accounts/answer/61416?hl=sk">Chrome</a> | <a href="https://support.apple.com/kb/ph21411?locale=sk_SK">Safari</a> | <a href="https://support.microsoft.com/sk-sk/help/17442/windows-internet-explorer-delete-manage-cookies">Internet Explorer</a> | <a href="https://support.google.com/chrome/answer/95647?co=GENIE.Platform%3DAndroid&hl=sk">Firefox</a> | <a href="https://support.google.com/chrome/answer/95647?co=GENIE.Platform%3DAndroid&hl=sk">Android</a></p>
+
+        <h3>Prečo si ponechať nastavenie cookies?</h3>
+        <p>Používanie cookies a ich povolenie vo webovom prehliadači je na vašom rozhodnutí. V prípade zmeny ich nastavenia však môžu mať niektoré naše webové stránky obmedzenú funkčnosť a znížený užívateľský komfort.</p>
+
+        <a href="/" class="back-link">← Späť na domovskú stránku</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="logo" style="margin-bottom: 1rem;">
+            <img class="logo-img" src="https://c4r.sk/wp-content/uploads/2021/04/LogoWWW.png" alt="C4R Autoservis logo" style="height: 36px;">
+          </a>
+          <p class="footer-text">C4R AUTOSERVIS – AUTOSERVIS I PNEUSERVIS. Profesionálny servis vozidiel do 3,5 t, diagnostika, pneuservis a klimatizácie v Košiciach-Šaca.</p>
+        </div>
+        <div>
+          <h4 style="font-weight: 700; margin-bottom: 1rem;">Rýchle odkazy</h4>
+          <nav style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; color: var(--fg-muted);">
+            <a href="/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">O NÁS</a>
+            <a href="/ponukame/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">PONÚKAME</a>
+            <a href="/objednaj-sa/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">OBJEDNAJ SA</a>
+            <a href="/diagblog/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">DiagBLOG</a>
+            <a href="/cennik/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">CENNÍK</a>
+            <a href="/kontakt/" style="transition: color var(--transition-fast); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em;">KONTAKT</a>
+          </nav>
+        </div>
+        <div>
+          <h4 style="font-weight: 700; margin-bottom: 1rem;">Kontakt</h4>
+          <nav style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; color: var(--fg-muted);">
+            <div style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em; color: var(--fg-primary); font-weight: 600;">Nemessanyiho 8A, 04015 Košice-Šaca</div>
+            <a href="tel:+421900000000" style="transition: color var(--transition-fast);">+421 900 000 000</a>
+            <a href="mailto:marcelko010802@gmail.com" style="transition: color var(--transition-fast);">marcelko010802@gmail.com</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 C4R Autoservis. Všetky práva vyhradené.</span>
+        <span>Nemessanyiho 8A, 04015 Košice-Šaca</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+(function() {
+  'use strict';
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('nav-menu');
+  if (toggle && menu) {
+    toggle.addEventListener('click', () => menu.classList.toggle('open'));
+    menu.querySelectorAll('a').forEach(l => l.addEventListener('click', () => menu.classList.remove('open')));
+  }
+})();
+</script>
 </body>
 </html>
