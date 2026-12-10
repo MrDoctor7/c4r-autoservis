@@ -209,9 +209,3 @@ app.get('/health', (req, res) => res.json({ ok: true }));
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 C4R Autoservis server beží na porte ${PORT}`);
 });
-<<<<<<< HEAD
-
-// Udržuj proces nažive pre Render free tier (predchádza idle killu)
-setInterval(() => {}, 1000 * 60 * 14); // 14 minút
-=======
->>>>>>> 5e209bb3849051a5114b05e71c63867dce41531e
