@@ -27,19 +27,27 @@ app.use((req, res, next) => {
 // Serve static files from outputs folder
 app.use(express.static(path.join(__dirname, 'outputs')));
 
-// Nodemailer transporter
+// Nodemailer transporter (podporuje port 587 STARTTLS aj port 465 SSL/TLS)
+const isSecure = process.env.SMTP_SECURE === 'true';
+const smtpPort = parseInt(process.env.SMTP_PORT) || (isSecure ? 465 : 587);
+
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com',
-  port: parseInt(process.env.SMTP_PORT) || 587,
-  secure: false,
+  port: smtpPort,
+  secure: isSecure,
   auth: {
     user: process.env.SMTP_USER || 'placeholder@example.com',
     pass: process.env.SMTP_PASS || 'placeholder-password'
   }
 });
 
+let smtpReady = false;
+
 transporter.verify()
-  .then(() => console.log('✅ SMTP pripojenie OK'))
+  .then(() => {
+    console.log('✅ SMTP pripojenie OK');
+    smtpReady = true;
+  })
   .catch(err => console.warn('⚠️ SMTP overenie zlyhalo:', err.message));
 
 // Helpers
@@ -122,6 +130,44 @@ async function sendConfirmationEmails(booking) {
   }
 }
 
+// E-mail o zmene stavu rezervácie
+async function sendStatusChangeEmails(booking, oldStatus, newStatus) {
+  try {
+    const baseUrl = process.env.BASE_URL || 'https://c4r-autoservis.onrender.com';
+    const trackUrl = `${baseUrl}/track.html?code=${booking.code}`;
+
+    const statusLabels = {
+      pending: 'Čaká na potvrdenie',
+      confirmed: 'Potvrdená',
+      cancelled: 'Zrušená',
+      completed: 'Dokončená'
+    };
+
+    const statusLabel = statusLabels[newStatus] || newStatus;
+
+    // E-mail zákazníkovi
+    await transporter.sendMail({
+      from: `"C4R Autoservis" <${process.env.SMTP_USER}>`,
+      to: booking.customerEmail,
+      subject: `Zmena stavu rezervácie ${booking.code} – C4R Autoservis`,
+      text: `Dobrý deň, ${booking.customerName}.\n\nStav vašej rezervácie sa zmenil:\n---------------------------\nKód rezervácie: ${booking.code}\nSlužba: ${booking.serviceName || 'Vybraná služba'}\nTermín: ${new Date(booking.start).toLocaleString('sk-SK')}\nVozidlo: ${booking.car}\nNový stav: ${statusLabel}\nPoznámka: ${booking.note || 'Žiadna'}\n\nSledovať stav rezervácie: ${trackUrl}\n\nS úctou,\nC4R Autoservis, Košice-Šaca`
+    });
+
+    // E-mail autoservisu
+    const shopEmail = process.env.SHOP_EMAIL || process.env.SMTP_USER;
+    await transporter.sendMail({
+      from: `"C4R Autoservis – Systém" <${process.env.SMTP_USER}>`,
+      to: shopEmail,
+      subject: `🔄 Zmena stavu rezervácie ${booking.code} – ${booking.customerName}`,
+      text: `Zmena stavu rezervácie cez web:\n---------------------------\nKód: ${booking.code}\nZákazník: ${booking.customerName}\nE-mail: ${booking.customerEmail}\nVozidlo: ${booking.car}\nSlužba: ${booking.serviceName || booking.serviceId}\nTermín: ${new Date(booking.start).toLocaleString('sk-SK')}\nPredošlý stav: ${oldStatus}\nNový stav: ${newStatus}\nZmenené: ${new Date().toLocaleString('sk-SK')}`
+    });
+
+    console.log(`✅ E-maily o zmene stavu pre ${booking.code} odoslané`);
+  } catch (err) {
+    console.error('❌ Chyba pri odosielaní e-mailov o zmene stavu:', err);
+  }
+}
+
 // API: Zoznam rezervácií pre admin
 app.get('/api/bookings', (req, res) => {
   res.json(readBookings());
@@ -134,8 +180,17 @@ app.patch('/api/bookings/:id', (req, res) => {
   const bookings = readBookings();
   const idx = bookings.findIndex(b => b.id === id);
   if (idx === -1) return res.status(404).json({ error: 'Not found' });
+  const oldStatus = bookings[idx].status;
   bookings[idx].status = status;
   writeBookings(bookings);
+
+  // E-mail o zmene stavu (ak sa stav skutočne zmenil)
+  if (oldStatus !== status && smtpReady) {
+    sendStatusChangeEmails(bookings[idx], oldStatus, status).catch(err => {
+      console.error('❌ Chyba pri odosielaní e-mailu o zmene stavu:', err);
+    });
+  }
+
   res.json({ success: true, booking: bookings[idx] });
 });
 
@@ -153,6 +208,9 @@ app.delete('/api/bookings/:id', (req, res) => {
 // Health check
 app.get('/health', (req, res) => res.json({ ok: true }));
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 C4R Autoservis server beží na porte ${PORT}`);
 });
+
+// Udržuj proces nažive pre Render free tier (predchádza idle killu)
+setInterval(() => {}, 1000 * 60 * 14); // 14 minút
